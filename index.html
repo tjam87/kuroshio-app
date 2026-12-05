@@ -198,7 +198,7 @@ function render(){
     const dir=[l.buy?'compra':null,l.sell?'venda':null].filter(Boolean).join(' e ')||'desligado';
     return '<div class="card leg"><h3>'+esc(l.sym)+' <span class="pill '+esc(l.state)+'">'+esc(st[l.state]||l.state)+'</span><span class="pill">'+esc(l.role)+'</span></h3>'+
       '<p>'+esc(l.status)+'</p>'+
-      (l.ready?'<div class="meta"><span>Preço '+esc(l.bid??'—')+'</span><span>Spread '+esc(nf(l.spread,1))+' '+esc(l.spread_unit||'')+' (máx. '+esc(nf(l.spread_limit,1))+')</span><span>ATR '+esc(nf(l.atr,1))+'</span><span>'+esc(dir)+' · risco '+esc(nf(l.risk_pct,1))+'%</span>'+(l.next_check?'<span>Próxima análise '+esc(String(l.next_check).slice(11,16))+'</span>':'')+'</div>':'')+
+      (l.ready?'<div class="meta"><span>Preço '+esc(l.bid??'—')+'</span><span>Spread '+esc(nf(l.spread,1))+' '+esc(l.spread_unit||'')+' (máx. '+esc(nf(l.spread_limit,1))+')</span><span>ATR '+esc(nf(l.atr,1))+'</span><span>'+esc(dir)+' · risco '+esc(nf(l.risk_pct,1))+'%</span>'+(l.state==='fechado'?'<span>Próxima análise na reabertura</span>':(l.next_check?'<span>Próxima análise '+esc(String(l.next_check).slice(11,16))+'</span>':''))+'</div>':'')+
       fl(l.filters_buy,'compra')+fl(l.filters_sell,'venda')+'</div>'}).join('')||'<p class="empty">Sem mercados.</p>';
 
   // Posições
