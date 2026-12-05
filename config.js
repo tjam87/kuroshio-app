@@ -3,6 +3,6 @@
 // sozinha não dá acesso a nada; os dados só saem com um código de acesso válido.
 window.KUROSHIO = {
   url: "https://siydfqthtdinlcqkskie.supabase.co",
-  key: "",
+  key: "sb_publishable_9DFI7v0qU7NBnxPbN22Zqg_glIwpd5L",
   bot: "Kuroshio"
 };
