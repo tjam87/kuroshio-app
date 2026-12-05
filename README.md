@@ -18,19 +18,15 @@ MT5 no PC (bot V4.32) --a cada 15 s--> Supabase --> app no Chrome do Android
 
 A app só lê os dados: não consegue abrir, fechar nem alterar posições.
 
-## 1. Supabase (uma vez)
+## 1. Supabase (projeto Kuroshio, já criado)
 
-1. No projeto, abre **SQL Editor → New query** e cola o conteúdo de `supabase.sql`.
-2. Antes de carregar em **Run**, muda as duas linhas marcadas com `<<< MUDA AQUI`:
-   - **o teu email**: o mesmo com que vais entrar na app;
-   - **o token do bot**: inventa uma frase longa e secreta, com pelo menos 20 caracteres. Vais usá-la outra vez no bot.
-3. Cria o utilizador da app em **Authentication → Users → Add user**:
-   - põe o mesmo email e uma palavra-passe;
-   - marca **Auto Confirm User**.
-4. Desliga os registos novos em **Authentication → Sign In / Providers**: desmarca **Allow new users to sign up**.
-5. Copia o endereço e a chave em **Project Settings → API Keys**:
-   - o **endereço do projeto** (`https://xxxx.supabase.co`);
-   - a **chave publishable** (ou a anon).
+O `supabase.sql` já foi corrido e os registos novos estão desligados. Falta isto:
+
+1. **O teu utilizador da app:** em **Authentication → Users → Add user → Create new user**, põe o teu email e uma palavra-passe, e marca **Auto Confirm User**.
+2. **O token do bot:** em **Table Editor → bot_ingest**, copia o valor da coluna `token`. Vai para o parâmetro `InpAppToken` do bot. Não o partilhes.
+3. **A chave da app:** em **Project Settings → API Keys**, copia a **chave publishable**. Vai para `InpAppKey` e para o ecrã de entrada da app.
+
+O endereço do projeto é `https://siydfqthtdinlcqkskie.supabase.co` e já está no set.
 
 **Nunca uses a chave secret nem a service_role, nem no bot nem na app.**
 
