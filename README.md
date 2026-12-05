@@ -1,6 +1,6 @@
-# TOP1 Bot: app no telemóvel
+# Kuroshio: app no telemóvel
 
-Mostra no telemóvel o que o bot TOP1 (V4.32) está a fazer:
+Mostra no telemóvel o que o bot Kuroshio (TOP1 V4.32) está a fazer:
 - se está a correr;
 - a conta, a margem e a queda desde o máximo;
 - o resultado de hoje, da semana, do mês e do ano;
@@ -36,10 +36,10 @@ A app só lê os dados: não consegue abrir, fechar nem alterar posições.
 
 ## 2. GitHub Pages (uma vez)
 
-1. Cria um repositório público, por exemplo `top1-app`, e envia para lá os ficheiros desta pasta.
+1. Cria um repositório público, por exemplo `kuroshio-app`, e envia para lá os ficheiros desta pasta.
    - Nenhum ficheiro tem chaves ou palavras-passe.
 2. Ativa o Pages em **Settings → Pages → Build and deployment**: escolhe *Deploy from a branch*, depois `main` e `/ (root)`.
-3. O endereço da app fica `https://<o-teu-utilizador>.github.io/top1-app/`.
+3. O endereço da app fica `https://<o-teu-utilizador>.github.io/kuroshio-app/`.
 
 ## 3. MT5 no PC que serve de VPS
 
@@ -52,6 +52,7 @@ A app só lê os dados: não consegue abrir, fechar nem alterar posições.
    - `InpAppUrl`: o endereço do projeto;
    - `InpAppKey`: a chave publishable;
    - `InpAppToken`: o mesmo token que puseste no SQL.
+   - `InpAppBotId` fica `Kuroshio` (tem de ser igual ao nome no SQL e na app).
 5. No separador **Experts** deve aparecer `app=ligada`. Se o envio falhar, o motivo aparece lá e na própria app.
 
 ## 4. Telemóvel

@@ -1,4 +1,4 @@
--- TOP1 App: base de dados no Supabase.
+-- Kuroshio App: base de dados no Supabase.
 -- Corre este ficheiro UMA vez no Supabase: SQL Editor > New query > cola tudo > Run.
 -- Antes de correr, troca as duas linhas marcadas com  <<< MUDA AQUI.
 
@@ -87,5 +87,5 @@ on conflict do nothing;
 -- 2) O token do bot: inventa uma frase longa e secreta (mín. 20 caracteres) e põe-na
 --    aqui E no parâmetro InpAppToken do bot. Não a partilhes.
 insert into public.bot_ingest (bot_id, token_hash)
-values ('TOP1', encode(sha256(convert_to('MUDA-ESTE-TOKEN-SECRETO', 'UTF8')), 'hex'))  -- <<< MUDA AQUI
+values ('Kuroshio', encode(sha256(convert_to('MUDA-ESTE-TOKEN-SECRETO', 'UTF8')), 'hex'))  -- <<< MUDA AQUI
 on conflict (bot_id) do update set token_hash = excluded.token_hash;

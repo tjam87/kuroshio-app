@@ -1,7 +1,7 @@
 {
-  "name": "TOP1 Bot",
-  "short_name": "TOP1",
-  "description": "Estado do bot TOP1 no MT5",
+  "name": "Kuroshio",
+  "short_name": "Kuroshio",
+  "description": "Estado do bot Kuroshio no MT5",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

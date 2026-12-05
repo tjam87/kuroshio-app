@@ -6,7 +6,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>TOP1 Bot</title>
+<title>Kuroshio</title>
 <style>
 /* VOICE: painel de controlo calmo e direto, como o ecrã de um instrumento de bordo
    IDEA: o mostrador do bot: está vivo? quanto vale a conta? o que está cada mercado a fazer?
@@ -76,7 +76,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;font-size:1
 @media(max-width:600px){table{font-size:13px}th,td{padding:7px 4px}.hide-s{display:none}}
 </style></head><body>
 <header class="top"><div class="bar">
-<h1 id="title">TOP1 Bot</h1>
+<h1 id="title">Kuroshio</h1>
 <button class="btn" id="refresh" aria-label="Atualizar"><span class="spin">&#8635;</span> Atualizar</button>
 <button class="btn ghost" id="menu" aria-label="Definições">&#9881;</button>
 </div>
@@ -92,7 +92,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;font-size:1
 <form id="loginForm">
 <label for="fUrl">Endereço do projeto</label><input id="fUrl" type="url" placeholder="https://abcd1234.supabase.co" autocomplete="off" required>
 <label for="fKey">Chave publishable (ou anon)</label><input id="fKey" type="text" autocomplete="off" required>
-<label for="fBot">Nome do bot</label><input id="fBot" type="text" value="TOP1" required>
+<label for="fBot">Nome do bot</label><input id="fBot" type="text" value="Kuroshio" required>
 <label for="fEmail">Email</label><input id="fEmail" type="email" autocomplete="username" required>
 <label for="fPass">Palavra-passe</label><input id="fPass" type="password" autocomplete="current-password" required>
 <div class="row"><button class="btn" type="submit">Entrar</button><button class="btn ghost" type="button" id="demoBtn">Ver com dados de exemplo</button></div>
@@ -154,7 +154,7 @@ async function load(){
   try{
     if(demo){const j=await (await fetch('sample.json',{cache:'no-store'})).json();last={updated_at:new Date(Date.now()-8000).toISOString(),data:j};hist=fakeHist(j)}
     else{
-      const bot=encodeURIComponent(cfg.bot||'TOP1');
+      const bot=encodeURIComponent(cfg.bot||'Kuroshio');
       const rows=await api('bot_status?select=bot_id,updated_at,data&bot_id=eq.'+bot);
       last=rows[0]||null;
       const since=new Date(Date.now()-range*86400000).toISOString();
@@ -169,7 +169,7 @@ async function load(){
 function fakeHist(j){const out=[],n=range*24*12,e=j.account.equity;for(let i=0;i<=n;i++){const f=i/n;const v=e*(0.965+0.035*f)+e*0.006*Math.sin(i/90)+e*0.003*Math.sin(i/17);out.push({ts:new Date(Date.now()-(n-i)*300000).toISOString(),equity:i===n?e:v})}return out}
 
 function render(){
-  if(!last){$('liveTxt').textContent='Ainda não há dados do bot '+(cfg.bot||'TOP1')+'. Confirma que o bot está ligado e a enviar.';$('dot').className='dot off';$('equity').textContent='—';return}
+  if(!last){$('liveTxt').textContent='Ainda não há dados do bot '+(cfg.bot||'Kuroshio')+'. Confirma que o bot está ligado e a enviar.';$('dot').className='dot off';$('equity').textContent='—';return}
   const d=last.data, a=d.account||{}, r=d.risk||{}, t=d.terminal||{};
   cur=a.currency||'EUR';
   const age=(Date.now()-new Date(last.updated_at).getTime())/1000;
@@ -178,7 +178,7 @@ function render(){
   const alive=!stopped&&age<limit;
   $('dot').className='dot '+(alive?'on':'off');
   $('liveTxt').textContent=(stopped?'Bot parado ('+d.state.replace(/^parado:\s*/,'')+')':alive?'Bot a correr':'Sem notícias do bot')+' · atualizado há '+ago(age)+(a.type?' · conta '+a.type:'')+(demo?' · exemplo':'');
-  $('title').textContent=(d.bot||'TOP1')+' Bot';
+  $('title').textContent=(d.bot||'Kuroshio')+(d.version?' v'+d.version:'');
   $('equity').textContent=money(a.equity);
   $('heroSub').innerHTML='Posições abertas: <span class="'+cls(r.bot_profit)+'">'+esc(sign(r.bot_profit))+'</span> · saldo '+esc(money(a.balance));
 
@@ -255,10 +255,10 @@ $('refresh').addEventListener('click',load);
 $('menu').addEventListener('click',()=>{if($('appView').classList.contains('hidden'))return;$('sistema').scrollIntoView({behavior:'smooth'})});
 $('logout').addEventListener('click',logout);
 function logout(){sess=null;demo=false;LS.del('sess');clearInterval(timer);show('login');fillForm()}
-function fillForm(){$('fUrl').value=cfg.url||'';$('fKey').value=cfg.key||'';$('fBot').value=cfg.bot||'TOP1';$('fEmail').value=cfg.email||''}
+function fillForm(){$('fUrl').value=cfg.url||'';$('fKey').value=cfg.key||'';$('fBot').value=cfg.bot||'Kuroshio';$('fEmail').value=cfg.email||''}
 $('loginForm').addEventListener('submit',async ev=>{
   ev.preventDefault();$('loginMsg').textContent='';
-  cfg={url:$('fUrl').value.trim().replace(/\/+$/,''),key:$('fKey').value.trim(),bot:$('fBot').value.trim()||'TOP1',email:$('fEmail').value.trim()};
+  cfg={url:$('fUrl').value.trim().replace(/\/+$/,''),key:$('fKey').value.trim(),bot:$('fBot').value.trim()||'Kuroshio',email:$('fEmail').value.trim()};
   if(!/^https:\/\//.test(cfg.url)){$('loginMsg').textContent='O endereço tem de começar por https://';return}
   try{await authCall('password',{email:cfg.email,password:$('fPass').value});LS.set('cfg',cfg);$('fPass').value='';start(false)}
   catch(e){$('loginMsg').textContent='Não foi possível entrar: '+e.message}
