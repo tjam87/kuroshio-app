@@ -7,6 +7,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>Kuroshio</title>
+<script src="config.js"></script>
 <style>
 /* VOICE: painel de controlo calmo e direto, como o ecrã de um instrumento de bordo
    IDEA: o mostrador do bot: está vivo? quanto vale a conta? o que está cada mercado a fazer?
@@ -87,14 +88,10 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;font-size:1
 </div></header>
 
 <div id="loginView" class="login hidden">
-<h2>Ligar ao Supabase</h2>
-<p class="note">Os dados ficam só neste telemóvel. A palavra-passe não é guardada.</p>
+<h2>Entrar</h2>
+<p class="note">Cola o código de acesso que recebeste. A app só mostra informação: não consegue mexer no bot.</p>
 <form id="loginForm">
-<label for="fUrl">Endereço do projeto</label><input id="fUrl" type="url" placeholder="https://abcd1234.supabase.co" autocomplete="off" required>
-<label for="fKey">Chave publishable (ou anon)</label><input id="fKey" type="text" autocomplete="off" required>
-<label for="fBot">Nome do bot</label><input id="fBot" type="text" value="Kuroshio" required>
-<label for="fEmail">Email</label><input id="fEmail" type="email" autocomplete="username" required>
-<label for="fPass">Palavra-passe</label><input id="fPass" type="password" autocomplete="current-password" required>
+<label for="fCode">Código de acesso</label><input id="fCode" type="text" placeholder="KURO-XXXX-XXXX-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
 <div class="row"><button class="btn" type="submit">Entrar</button><button class="btn ghost" type="button" id="demoBtn">Ver com dados de exemplo</button></div>
 <div class="msg" id="loginMsg" role="alert"></div>
 </form>
@@ -117,7 +114,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;font-size:1
 <section id="negocios"><h2>Últimos negócios fechados</h2><div class="card scroll" id="deals"></div></section>
 <section id="registo"><h2>Registo do bot</h2><div class="card"><ul class="log" id="notes"></ul></div></section>
 <section id="sistema"><h2>Sistema</h2><div class="card"><dl id="sys"></dl></div>
-<div class="row"><button class="btn ghost" id="logout">Sair</button></div></section>
+<div class="row"><button class="btn ghost" id="logout">Sair desta app</button></div><p class="note">Sair só apaga o código deste telemóvel. Não afeta o bot nem as outras pessoas.</p></section>
 </main>
 </div>
 
@@ -126,7 +123,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;font-size:1
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k){try{return JSON.parse(localStorage.getItem('top1.'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('top1.'+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem('top1.'+k)}catch(e){}}};
-let cfg=LS.get('cfg')||{}, sess=LS.get('sess'), demo=false, last=null, hist=[], range=7, timer=null, cur='EUR';
+const CFG=window.KUROSHIO||{};let code=LS.get('code'), demo=false, last=null, hist=[], range=7, timer=null, cur='EUR', serverNow=null;
 const nf=(v,d=2)=>v==null||isNaN(v)?'—':Number(v).toLocaleString('pt-PT',{minimumFractionDigits:d,maximumFractionDigits:d});
 const money=v=>v==null?'—':nf(v)+' '+cur;
 const sign=v=>v==null?'—':(v>0?'+':'')+nf(v)+' '+cur;
@@ -134,45 +131,37 @@ const cls=v=>v>0?'up':v<0?'down':'';
 const ago=s=>s<60?Math.round(s)+' s':s<3600?Math.round(s/60)+' min':s<86400?Math.round(s/3600)+' h':Math.round(s/86400)+' dias';
 
 function show(view){$('refresh').classList.toggle('hidden',view!=='app');$('menu').classList.toggle('hidden',view!=='app');$('loginView').classList.toggle('hidden',view!=='login');$('appView').classList.toggle('hidden',view!=='app');$('hero').classList.toggle('hidden',view!=='app')}
-function headers(auth){const h={'apikey':cfg.key,'Content-Type':'application/json'};if(auth&&sess)h.Authorization='Bearer '+sess.access_token;return h}
-async function authCall(grant,body){
-  const r=await fetch(cfg.url.replace(/\/+$/,'')+'/auth/v1/token?grant_type='+grant,{method:'POST',headers:headers(false),body:JSON.stringify(body)});
-  const j=await r.json().catch(()=>({}));
-  if(!r.ok)throw new Error(j.error_description||j.msg||j.message||('Erro '+r.status));
-  sess={access_token:j.access_token,refresh_token:j.refresh_token,expires_at:j.expires_at||(Date.now()/1000+3600)};LS.set('sess',sess);
-}
-async function ensureSession(){if(!sess)throw new Error('Sem sessão');if(sess.expires_at-60<Date.now()/1000)await authCall('refresh_token',{refresh_token:sess.refresh_token})}
-async function api(path){
-  await ensureSession();
-  let r=await fetch(cfg.url.replace(/\/+$/,'')+'/rest/v1/'+path,{headers:headers(true),cache:'no-store'});
-  if(r.status===401){await authCall('refresh_token',{refresh_token:sess.refresh_token});r=await fetch(cfg.url.replace(/\/+$/,'')+'/rest/v1/'+path,{headers:headers(true),cache:'no-store'})}
-  if(!r.ok)throw new Error('Erro '+r.status+' ao ler '+path.split('?')[0]);
-  return r.json();
+async function dashboard(c){
+  if(!CFG.url||!CFG.key)throw new Error('A app ainda não está configurada (falta a chave em config.js).');
+  const h={'apikey':CFG.key,'Content-Type':'application/json'};if(/^eyJ/.test(CFG.key))h.Authorization='Bearer '+CFG.key;
+  const r=await fetch(CFG.url.replace(/\/+$/,'')+'/rest/v1/rpc/get_dashboard',{method:'POST',headers:h,cache:'no-store',body:JSON.stringify({p_code:c,p_bot:CFG.bot||'Kuroshio',p_days:range})});
+  const j=await r.json().catch(()=>null);
+  if(!r.ok){const m=(j&&(j.message||j.hint))||('Erro '+r.status);const e=new Error(/codigo invalido/i.test(m)?'Código inválido ou retirado.':m);e.invalid=/codigo invalido/i.test(m);throw e}
+  return j;
 }
 async function load(){
   const b=$('refresh');b.disabled=true;b.classList.add('busy');
   try{
-    if(demo){const j=await (await fetch('sample.json',{cache:'no-store'})).json();last={updated_at:new Date(Date.now()-8000).toISOString(),data:j};hist=fakeHist(j)}
+    if(demo){const j=await (await fetch('sample.json',{cache:'no-store'})).json();serverNow=null;last={updated_at:new Date(Date.now()-8000).toISOString(),data:j};hist=fakeHist(j)}
     else{
-      const bot=encodeURIComponent(cfg.bot||'Kuroshio');
-      const rows=await api('bot_status?select=bot_id,updated_at,data&bot_id=eq.'+bot);
-      last=rows[0]||null;
-      const since=new Date(Date.now()-range*86400000).toISOString();
-      hist=await api('bot_history?select=ts,equity,balance,dd&bot_id=eq.'+bot+'&ts=gte.'+encodeURIComponent(since)+'&order=ts.asc&limit=10000');
+      const d=await dashboard(code);
+      serverNow=d.now?new Date(d.now).getTime()-Date.now():null;
+      last=d.updated_at?{updated_at:d.updated_at,data:d.data}:null;
+      hist=d.history||[];
     }
     render();
   }catch(e){
-    if(String(e.message).match(/refresh|Sem sessão|invalid/i)&&!demo){sess=null;LS.del('sess');show('login');$('loginMsg').textContent='A sessão terminou. Entra outra vez.';return}
+    if(e.invalid&&!demo){code=null;LS.del('code');clearInterval(timer);show('login');$('loginMsg').textContent=e.message;return}
     $('liveTxt').textContent='Sem ligação: '+e.message;$('dot').className='dot off';
   }finally{b.disabled=false;b.classList.remove('busy')}
 }
 function fakeHist(j){const out=[],n=range*24*12,e=j.account.equity;for(let i=0;i<=n;i++){const f=i/n;const v=e*(0.965+0.035*f)+e*0.006*Math.sin(i/90)+e*0.003*Math.sin(i/17);out.push({ts:new Date(Date.now()-(n-i)*300000).toISOString(),equity:i===n?e:v})}return out}
 
 function render(){
-  if(!last){$('liveTxt').textContent='Ainda não há dados do bot '+(cfg.bot||'Kuroshio')+'. Confirma que o bot está ligado e a enviar.';$('dot').className='dot off';$('equity').textContent='—';return}
+  if(!last){$('liveTxt').textContent='Ainda não há dados do bot '+(CFG.bot||'Kuroshio')+'. Confirma que o bot está ligado e a enviar.';$('dot').className='dot off';$('equity').textContent='—';return}
   const d=last.data, a=d.account||{}, r=d.risk||{}, t=d.terminal||{};
   cur=a.currency||'EUR';
-  const age=(Date.now()-new Date(last.updated_at).getTime())/1000;
+  const age=(Date.now()+(serverNow||0)-new Date(last.updated_at).getTime())/1000;
   const limit=Math.max(90,(d.push_seconds||15)*4);
   const stopped=String(d.state||'').startsWith('parado');
   const alive=!stopped&&age<limit;
@@ -254,13 +243,11 @@ $('ranges').addEventListener('click',ev=>{const b=ev.target.closest('button');if
 $('refresh').addEventListener('click',load);
 $('menu').addEventListener('click',()=>{if($('appView').classList.contains('hidden'))return;$('sistema').scrollIntoView({behavior:'smooth'})});
 $('logout').addEventListener('click',logout);
-function logout(){sess=null;demo=false;LS.del('sess');clearInterval(timer);show('login');fillForm()}
-function fillForm(){$('fUrl').value=cfg.url||'';$('fKey').value=cfg.key||'';$('fBot').value=cfg.bot||'Kuroshio';$('fEmail').value=cfg.email||''}
+function logout(){code=null;demo=false;LS.del('code');clearInterval(timer);show('login');$('fCode').value=''}
 $('loginForm').addEventListener('submit',async ev=>{
   ev.preventDefault();$('loginMsg').textContent='';
-  cfg={url:$('fUrl').value.trim().replace(/\/+$/,''),key:$('fKey').value.trim(),bot:$('fBot').value.trim()||'Kuroshio',email:$('fEmail').value.trim()};
-  if(!/^https:\/\//.test(cfg.url)){$('loginMsg').textContent='O endereço tem de começar por https://';return}
-  try{await authCall('password',{email:cfg.email,password:$('fPass').value});LS.set('cfg',cfg);$('fPass').value='';start(false)}
+  const c=$('fCode').value.trim().toUpperCase();
+  try{await dashboard(c);code=c;LS.set('code',c);$('fCode').value='';start(false)}
   catch(e){$('loginMsg').textContent='Não foi possível entrar: '+e.message}
 });
 $('demoBtn').addEventListener('click',()=>start(true));
@@ -270,7 +257,7 @@ setInterval(()=>{if(last&&!$('appView').classList.contains('hidden'))render()},1
 
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 if(location.hash==='#exemplo')start(true);
-else if(cfg.url&&sess)start(false);else{show('login');fillForm()}
+else if(code)start(false);else show('login');
 }
 </script>
 </body></html>
