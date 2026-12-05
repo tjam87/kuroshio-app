@@ -10,51 +10,49 @@ Mostra no telemóvel o que o bot Kuroshio (TOP1 V4.32) está a fazer:
 - os últimos negócios;
 - o registo do bot.
 
-Funciona assim:
+**A app é só de leitura.** O bot envia o estado para o Supabase e nunca lê nada de lá. A app só lê. Ninguém com a app consegue mexer no bot.
 
 ```
-MT5 no PC (bot V4.32) --a cada 15 s--> Supabase --> app no Chrome do Android
+MT5 (bot V4.32) --envia a cada 15 s--> Supabase --> app (entra-se com um código de acesso)
 ```
 
-A app só lê os dados: não consegue abrir, fechar nem alterar posições.
+## Configuração (uma vez)
 
-## 1. Supabase (projeto Kuroshio, já criado)
+O projeto Supabase **Kuroshio** já está criado. Os ficheiros `supabase.sql` e `supabase_codigos.sql` já foram corridos.
 
-O `supabase.sql` já foi corrido e os registos novos estão desligados. Falta isto:
+1. **Token do bot.** Em Supabase → **Table Editor → bot_ingest**, copia o valor da coluna `token`. Cola-o no parâmetro **InpAppToken** do bot. Não o partilhes com ninguém.
+2. **Chave publishable.** Em Supabase → **Project Settings → API Keys**, copia a chave **publishable** (`sb_publishable_…`). Cola-a em dois sítios:
+   - no parâmetro **InpAppKey** do bot;
+   - no ficheiro `config.js` deste repositório, entre as aspas de `key: ""`. Edita-o em https://github.com/tjam87/kuroshio-app/edit/main/config.js e carrega em *Commit changes*.
 
-1. **O teu utilizador da app:** em **Authentication → Users → Add user → Create new user**, põe o teu email e uma palavra-passe, e marca **Auto Confirm User**.
-2. **O token do bot:** em **Table Editor → bot_ingest**, copia o valor da coluna `token`. Vai para o parâmetro `InpAppToken` do bot. Não o partilhes.
-3. **A chave da app:** em **Project Settings → API Keys**, copia a **chave publishable**. Vai para `InpAppKey` e para o ecrã de entrada da app.
+   Esta chave foi feita para ser pública e sozinha não dá acesso a nada.
+   **Nunca uses a chave secret nem a service_role, nem no bot nem na app.**
+3. **MT5:**
+   - em Ferramentas → Opções → Expert Advisors, marca *Permitir WebRequest* e adiciona `https://siydfqthtdinlcqkskie.supabase.co`;
+   - copia `USDJPY_TOP1_V4_32_APP.mq5` para `MQL5\Experts` e compila-o;
+   - põe o bot no gráfico **USDJPY H1** com `USDJPY_TOP1_V4_32_RECOMENDADO.set`.
 
-O endereço do projeto é `https://siydfqthtdinlcqkskie.supabase.co` e já está no set.
+   No separador Experts deve aparecer `app=ligada`.
 
-**Nunca uses a chave secret nem a service_role, nem no bot nem na app.**
+## Códigos de acesso (só tu os geres)
 
-## 2. GitHub Pages (uma vez)
+No Supabase → **SQL Editor**:
 
-1. Cria um repositório público, por exemplo `kuroshio-app`, e envia para lá os ficheiros desta pasta.
-   - Nenhum ficheiro tem chaves ou palavras-passe.
-2. Ativa o Pages em **Settings → Pages → Build and deployment**: escolhe *Deploy from a branch*, depois `main` e `/ (root)`.
-3. O endereço da app fica `https://<o-teu-utilizador>.github.io/kuroshio-app/`.
+| Para… | Corre |
+|---|---|
+| Criar um código para uma pessoa | `select public.new_code('Nome da pessoa');` |
+| Retirar o acesso a essa pessoa | `select public.revoke_code('Nome da pessoa');` |
+| Ver quem tem acesso e quando entrou | `select label, created_at, last_used, revoked from public.app_codes order by created_at;` |
 
-## 3. MT5 no PC que serve de VPS
+- O código aparece **uma única vez**. Copia-o e envia-o à pessoa.
+- Na base de dados só fica uma impressão digital do código (hash), não o código em si.
+- Só tu consegues criar ou retirar códigos, porque estas funções só correm no teu SQL Editor.
+- A app não tem forma de as chamar.
 
-1. Copia `USDJPY_TOP1_V4_32_APP.mq5` para `MQL5\Experts` e compila-o.
-2. Autoriza o Supabase em **Ferramentas → Opções → Expert Advisors**:
-   - marca **Permitir WebRequest para os URL listados**;
-   - adiciona o endereço do projeto Supabase.
-3. Põe o bot no gráfico **USDJPY H1** e carrega `USDJPY_TOP1_V4_32_RECOMENDADO.set`.
-4. No separador **Parâmetros**, preenche estes campos:
-   - `InpAppUrl`: o endereço do projeto;
-   - `InpAppKey`: a chave publishable;
-   - `InpAppToken`: o mesmo token que puseste no SQL.
-   - `InpAppBotId` fica `Kuroshio` (tem de ser igual ao nome no SQL e na app).
-5. No separador **Experts** deve aparecer `app=ligada`. Se o envio falhar, o motivo aparece lá e na própria app.
+## No telemóvel
 
-## 4. Telemóvel
-
-1. Abre o endereço do GitHub Pages no Chrome.
-2. Preenche o endereço do projeto, a chave, o email e a palavra-passe.
+1. Abre https://tjam87.github.io/kuroshio-app/ no Chrome.
+2. Cola o código de acesso e carrega em **Entrar**.
 3. No menu do Chrome (⋮), escolhe **Adicionar ao ecrã principal**.
 
-Para ver a app sem Supabase, carrega em **Ver com dados de exemplo**.
+O botão "Sair desta app" só apaga o código desse telemóvel. Para ver a app sem dados reais, carrega em **Ver com dados de exemplo**.
