@@ -15,6 +15,7 @@
    COLOUR and TYPE: tinta #10223a, céu #4fb3e8, laranja #ff7a1a só para alertas; texto do sistema
    LAYOUT: uma coluna no telemóvel, duas no ecrã largo; secções com ligações no topo */
 :root{color-scheme:light dark;--bg:light-dark(#f3f7fb,#0b1726);--card:light-dark(#fff,#11223a);--ink:light-dark(#10223a,#e8eef6);--mut:light-dark(#526479,#9fb0c4);--line:light-dark(#dde6ef,#1f3450);--sky:#4fb3e8;--top:#10223a;--acc:#ff7a1a;--good:light-dark(#0f7b4a,#4ccf8e);--bad:light-dark(#c0392b,#ff8a7a)}
+@supports not (color:light-dark(#fff,#000)){:root{--bg:#0b1726;--card:#11223a;--ink:#e8eef6;--mut:#9fb0c4;--line:#1f3450;--good:#4ccf8e;--bad:#ff8a7a}}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
@@ -60,7 +61,7 @@ th,td{text-align:right;padding:8px 6px;border-bottom:1px solid var(--line);white
 th{color:var(--mut);font-weight:600;font-size:12px}th:first-child,td:first-child{text-align:left}
 .scroll{overflow-x:auto}
 .pnl{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
-.fig{position:relative;height:240px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig{position:relative;height:240px}.fig>svg{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%}
 .seg{display:flex;gap:6px;margin-bottom:8px}.seg button{min-height:36px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 12px}.seg button[aria-pressed=true]{background:var(--sky);color:#0b1726;border-color:var(--sky)}
 .log{list-style:none;padding:0;margin:0;font-size:14px}.log li{padding:7px 0;border-bottom:1px solid var(--line)}.log time{display:block;color:var(--mut);font-size:12px}
 dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;font-size:14px}dt{color:var(--mut)}dd{margin:0;text-align:right;overflow-wrap:anywhere}
@@ -125,9 +126,9 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;font-size:1
 <script>
 {
 const $=id=>document.getElementById(id);
-const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k){try{return JSON.parse(localStorage.getItem('top1.'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('top1.'+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem('top1.'+k)}catch(e){}}};
-const APP_VERSION='1.1.0';
+const APP_VERSION='1.1.1';
 const APK=+((navigator.userAgent.match(/KuroshioAPK\/(\d+)/)||[])[1]||0);
 const CFG=window.KUROSHIO||{};let code=LS.get('code'), demo=false, last=null, hist=[], range=7, timer=null, cur='EUR', serverNow=null;
 const nf=(v,d=2)=>v==null||isNaN(v)?'—':Number(v).toLocaleString('pt-PT',{minimumFractionDigits:d,maximumFractionDigits:d});
@@ -216,12 +217,12 @@ function render(){
     const dir=[l.buy?'compra':null,l.sell?'venda':null].filter(Boolean).join(' e ')||'desligado';
     return '<div class="card leg"><h3>'+esc(l.sym)+' <span class="pill '+esc(l.state)+'">'+esc(st[l.state]||l.state)+'</span><span class="pill">'+esc(l.role)+'</span></h3>'+
       '<p>'+esc(l.status)+'</p>'+
-      (l.ready?'<div class="meta"><span>Preço '+esc(l.bid??'—')+'</span><span>Spread '+esc(nf(l.spread,1))+' '+esc(l.spread_unit||'')+' (máx. '+esc(nf(l.spread_limit,1))+')</span><span>ATR '+esc(nf(l.atr,1))+'</span><span>'+esc(dir)+' · risco '+esc(nf(l.risk_pct,1))+'%</span>'+(l.state==='fechado'?'<span>Próxima análise na reabertura</span>':(l.next_check?'<span>Próxima análise '+esc(String(l.next_check).slice(11,16))+'</span>':''))+'</div>':'')+
+      (l.ready?'<div class="meta"><span>Preço '+esc((l.bid==null?'—':l.bid))+'</span><span>Spread '+esc(nf(l.spread,1))+' '+esc(l.spread_unit||'')+' (máx. '+esc(nf(l.spread_limit,1))+')</span><span>ATR '+esc(nf(l.atr,1))+'</span><span>'+esc(dir)+' · risco '+esc(nf(l.risk_pct,1))+'%</span>'+(l.state==='fechado'?'<span>Próxima análise na reabertura</span>':(l.next_check?'<span>Próxima análise '+esc(String(l.next_check).slice(11,16))+'</span>':''))+'</div>':'')+
       fl(l.filters_buy,'compra')+fl(l.filters_sell,'venda')+'</div>'}).join('')||'<p class="empty">Sem mercados.</p>';
 
   // Posições
   const ps=d.positions||[];
-  $('positions').innerHTML=ps.length?ps.map(x=>{const res=(x.profit||0)+(x.swap||0);return '<div class="pos"><div class="ph"><b>'+esc(x.sym)+' · '+esc(x.side)+' '+esc(nf(x.volume))+' lotes</b><b class="'+cls(res)+'">'+esc(sign(res))+'</b></div><div class="meta"><span>Entrada '+esc(x.open)+' → '+esc(x.price)+'</span><span>Stop '+esc(x.sl??'sem stop')+'</span><span>'+esc(x.r==null?'R —':nf(x.r)+' R')+'</span><span>Se o stop bater: <span class="'+cls(x.at_sl)+'">'+esc(x.at_sl==null?'—':sign(x.at_sl))+'</span></span><span>Swap '+esc(sign(x.swap))+'</span><span>Aberta '+esc(String(x.time).slice(0,16))+'</span></div></div>'}).join(''):'<p class="empty">Sem posições abertas.</p>';
+  $('positions').innerHTML=ps.length?ps.map(x=>{const res=(x.profit||0)+(x.swap||0);return '<div class="pos"><div class="ph"><b>'+esc(x.sym)+' · '+esc(x.side)+' '+esc(nf(x.volume))+' lotes</b><b class="'+cls(res)+'">'+esc(sign(res))+'</b></div><div class="meta"><span>Entrada '+esc(x.open)+' → '+esc(x.price)+'</span><span>Stop '+esc((x.sl==null?'sem stop':x.sl))+'</span><span>'+esc(x.r==null?'R —':nf(x.r)+' R')+'</span><span>Se o stop bater: <span class="'+cls(x.at_sl)+'">'+esc(x.at_sl==null?'—':sign(x.at_sl))+'</span></span><span>Swap '+esc(sign(x.swap))+'</span><span>Aberta '+esc(String(x.time).slice(0,16))+'</span></div></div>'}).join(''):'<p class="empty">Sem posições abertas.</p>';
 
   // Negócios
   const ds=d.deals||[];
@@ -234,7 +235,7 @@ function render(){
 
   // Sistema
   const sy=[['Versão da app',APP_VERSION+(APK?' (Android '+APK+')':' (browser)')],['Versão do bot',d.version],['Estado',d.state],['Conta',a.login+' ('+a.type+')'],['Corretora',a.company],['Servidor',a.server],['Alavancagem','1:'+a.leverage],['Ligado à corretora',t.connected?'sim':'não'],['Ping',nf(t.ping_ms,0)+' ms'],['Algo Trading',t.algo_trading?'ligado':'desligado'],['Bot pode negociar',t.ea_trading&&t.account_trading?'sim':'não'],['Build do MT5',t.build],['Hora do servidor',d.server_time],['Hora do PC',d.pc_time],['Bot iniciado',d.started],['Envio a cada',(d.push_seconds||'—')+' s'],['Número mágico',d.settings&&d.settings.magic],['Risco USDJPY',d.settings&&nf(d.settings.core_risk,1)+'%'],['Risco '+(d.settings&&d.settings.sat1||'satélite 1'),d.settings&&nf(d.settings.sat1_risk,1)+'%'],['Risco '+(d.settings&&d.settings.sat2||'satélite 2'),d.settings&&nf(d.settings.sat2_risk,1)+'%'],['Posições de fora do bot',r.other_positions]];
-  $('sys').innerHTML=sy.map(x=>'<dt>'+esc(x[0])+'</dt><dd>'+esc(x[1]??'—')+'</dd>').join('');
+  $('sys').innerHTML=sy.map(x=>'<dt>'+esc(x[0])+'</dt><dd>'+esc((x[1]==null?'—':x[1]))+'</dd>').join('');
   drawChart();
 }
 
