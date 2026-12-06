@@ -74,6 +74,8 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;font-size:1
 .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
 .note{color:var(--mut);font-size:13px;margin:8px 4px}
 .hidden{display:none!important}
+.upd{position:fixed;left:12px;right:12px;bottom:12px;z-index:50;max-width:560px;margin:0 auto;background:var(--card);color:var(--ink);border:1px solid var(--sky);border-radius:14px;padding:12px 14px;box-shadow:0 6px 24px rgba(0,0,0,.35);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.upd p{margin:0;flex:1 1 200px;font-size:14px}.upd small{display:block;color:var(--mut);margin-top:2px}.upd a.btn{text-decoration:none;display:inline-flex;align-items:center}
 @media(max-width:600px){table{font-size:13px}th,td{padding:7px 4px}.hide-s{display:none}}
 </style></head><body>
 <header class="top"><div class="bar">
@@ -86,6 +88,8 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;font-size:1
 <div class="big" id="equity">—</div>
 <div class="sub" id="heroSub"></div>
 </div></header>
+
+<div id="upd" class="upd hidden" role="status"></div>
 
 <div id="loginView" class="login hidden">
 <h2>Entrar</h2>
@@ -123,6 +127,8 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;font-size:1
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k){try{return JSON.parse(localStorage.getItem('top1.'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('top1.'+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem('top1.'+k)}catch(e){}}};
+const APP_VERSION='1.1.0';
+const APK=+((navigator.userAgent.match(/KuroshioAPK\/(\d+)/)||[])[1]||0);
 const CFG=window.KUROSHIO||{};let code=LS.get('code'), demo=false, last=null, hist=[], range=7, timer=null, cur='EUR', serverNow=null;
 const nf=(v,d=2)=>v==null||isNaN(v)?'—':Number(v).toLocaleString('pt-PT',{minimumFractionDigits:d,maximumFractionDigits:d});
 const money=v=>v==null?'—':nf(v)+' '+cur;
@@ -154,6 +160,18 @@ async function load(){
     if(e.invalid&&!demo){code=null;LS.del('code');clearInterval(timer);show('login');$('loginMsg').textContent=e.message;return}
     $('liveTxt').textContent='Sem ligação: '+e.message;$('dot').className='dot off';
   }finally{b.disabled=false;b.classList.remove('busy')}
+}
+let updShown='';
+async function checkUpdate(){
+  try{
+    const v=await (await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json();
+    let html='',key='';
+    if(APK&&v.apk>APK){key='apk'+v.apk;html='<p><b>Há uma atualização da app Android</b> (versão '+esc(v.apk_name||v.apk)+').<small>'+esc(v.apk_notes||'')+'</small></p><a class="btn" href="'+esc(v.apk_url)+'">Instalar atualização</a>'}
+    else if(v.web&&v.web!==APP_VERSION){key='web'+v.web;html='<p><b>Há uma versão nova da app</b> ('+esc(v.web)+').<small>'+esc(v.web_notes||'')+'</small></p><button class="btn" type="button" id="updGo">Atualizar</button>'}
+    if(key===updShown)return;updShown=key;
+    const u=$('upd');u.innerHTML=html;u.classList.toggle('hidden',!html);
+    const go=$('updGo');if(go)go.addEventListener('click',()=>{go.disabled=true;location.reload()});
+  }catch(e){}
 }
 function fakeHist(j){const out=[],n=range*24*12,e=j.account.equity;for(let i=0;i<=n;i++){const f=i/n;const v=e*(0.965+0.035*f)+e*0.006*Math.sin(i/90)+e*0.003*Math.sin(i/17);out.push({ts:new Date(Date.now()-(n-i)*300000).toISOString(),equity:i===n?e:v})}return out}
 
@@ -215,7 +233,7 @@ function render(){
   $('notes').innerHTML=ns.length?ns.map(x=>'<li><time>'+esc(x.t)+'</time>'+esc(x.m)+'</li>').join(''):'<li class="empty">Sem mensagens desde o arranque.</li>';
 
   // Sistema
-  const sy=[['Versão do bot',d.version],['Estado',d.state],['Conta',a.login+' ('+a.type+')'],['Corretora',a.company],['Servidor',a.server],['Alavancagem','1:'+a.leverage],['Ligado à corretora',t.connected?'sim':'não'],['Ping',nf(t.ping_ms,0)+' ms'],['Algo Trading',t.algo_trading?'ligado':'desligado'],['Bot pode negociar',t.ea_trading&&t.account_trading?'sim':'não'],['Build do MT5',t.build],['Hora do servidor',d.server_time],['Hora do PC',d.pc_time],['Bot iniciado',d.started],['Envio a cada',(d.push_seconds||'—')+' s'],['Número mágico',d.settings&&d.settings.magic],['Risco USDJPY',d.settings&&nf(d.settings.core_risk,1)+'%'],['Risco '+(d.settings&&d.settings.sat1||'satélite 1'),d.settings&&nf(d.settings.sat1_risk,1)+'%'],['Risco '+(d.settings&&d.settings.sat2||'satélite 2'),d.settings&&nf(d.settings.sat2_risk,1)+'%'],['Posições de fora do bot',r.other_positions]];
+  const sy=[['Versão da app',APP_VERSION+(APK?' (Android '+APK+')':' (browser)')],['Versão do bot',d.version],['Estado',d.state],['Conta',a.login+' ('+a.type+')'],['Corretora',a.company],['Servidor',a.server],['Alavancagem','1:'+a.leverage],['Ligado à corretora',t.connected?'sim':'não'],['Ping',nf(t.ping_ms,0)+' ms'],['Algo Trading',t.algo_trading?'ligado':'desligado'],['Bot pode negociar',t.ea_trading&&t.account_trading?'sim':'não'],['Build do MT5',t.build],['Hora do servidor',d.server_time],['Hora do PC',d.pc_time],['Bot iniciado',d.started],['Envio a cada',(d.push_seconds||'—')+' s'],['Número mágico',d.settings&&d.settings.magic],['Risco USDJPY',d.settings&&nf(d.settings.core_risk,1)+'%'],['Risco '+(d.settings&&d.settings.sat1||'satélite 1'),d.settings&&nf(d.settings.sat1_risk,1)+'%'],['Risco '+(d.settings&&d.settings.sat2||'satélite 2'),d.settings&&nf(d.settings.sat2_risk,1)+'%'],['Posições de fora do bot',r.other_positions]];
   $('sys').innerHTML=sy.map(x=>'<dt>'+esc(x[0])+'</dt><dd>'+esc(x[1]??'—')+'</dd>').join('');
   drawChart();
 }
@@ -240,7 +258,7 @@ function drawChart(){
 const ro=new ResizeObserver(drawChart);ro.observe(svg);
 
 $('ranges').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;range=+b.dataset.d;[...$('ranges').children].forEach(x=>x.setAttribute('aria-pressed',x===b));load()});
-$('refresh').addEventListener('click',load);
+$('refresh').addEventListener('click',()=>{load();checkUpdate()});
 $('menu').addEventListener('click',()=>{if($('appView').classList.contains('hidden'))return;$('sistema').scrollIntoView({behavior:'smooth'})});
 $('logout').addEventListener('click',logout);
 function logout(){code=null;demo=false;LS.del('code');clearInterval(timer);show('login');$('fCode').value=''}
@@ -252,10 +270,12 @@ $('loginForm').addEventListener('submit',async ev=>{
 });
 $('demoBtn').addEventListener('click',()=>start(true));
 function start(isDemo){demo=isDemo;show('app');load();clearInterval(timer);timer=setInterval(()=>{if(document.visibilityState==='visible')load()},30000)}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!$('appView').classList.contains('hidden'))load()});
+setInterval(()=>{if(document.visibilityState==='visible')checkUpdate()},300000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;checkUpdate();if(!$('appView').classList.contains('hidden'))load()});
 setInterval(()=>{if(last&&!$('appView').classList.contains('hidden'))render()},10000);
 
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+checkUpdate();
 if(location.hash==='#exemplo')start(true);
 else if(code)start(false);else show('login');
 }
