@@ -128,7 +128,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;font-size:1
 const $=id=>document.getElementById(id);
 const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k){try{return JSON.parse(localStorage.getItem('top1.'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('top1.'+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem('top1.'+k)}catch(e){}}};
-const APP_VERSION='1.1.1';
+const APP_VERSION='1.2.0';
 const APK=+((navigator.userAgent.match(/KuroshioAPK\/(\d+)/)||[])[1]||0);
 const CFG=window.KUROSHIO||{};let code=LS.get('code'), demo=false, last=null, hist=[], range=7, timer=null, cur='EUR', serverNow=null;
 const nf=(v,d=2)=>v==null||isNaN(v)?'—':Number(v).toLocaleString('pt-PT',{minimumFractionDigits:d,maximumFractionDigits:d});
@@ -176,9 +176,18 @@ async function checkUpdate(){
 }
 function fakeHist(j){const out=[],n=range*24*12,e=j.account.equity;for(let i=0;i<=n;i++){const f=i/n;const v=e*(0.965+0.035*f)+e*0.006*Math.sin(i/90)+e*0.003*Math.sin(i/17);out.push({ts:new Date(Date.now()-(n-i)*300000).toISOString(),equity:i===n?e:v})}return out}
 
+// O MT5 envia as horas no relógio do servidor da corretora. A diferença para a hora real
+// calcula-se com a hora do servidor e o momento (UTC) em que o Supabase recebeu o envio.
+let srvOff=0;
+const p2=n=>String(n).padStart(2,'0');
+function srvMs(v){const m=/^(\d{4})\.(\d{2})\.(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?/.exec(String(v||''));return m?Date.UTC(+m[1],m[2]-1,+m[3],+m[4],+m[5],+(m[6]||0)):NaN}
+function lt(v,f){const ms=srvMs(v);if(isNaN(ms))return v==null?'—':String(v);const d=demo?new Date(ms+new Date(ms).getTimezoneOffset()*60000):new Date(ms-srvOff);
+  const hm=p2(d.getHours())+':'+p2(d.getMinutes()),dm=p2(d.getDate())+'/'+p2(d.getMonth()+1);
+  if(f==='hm')return hm;if(f==='dmhm')return dm+' '+hm;return dm+'/'+d.getFullYear()+' '+hm+':'+p2(d.getSeconds())}
 function render(){
   if(!last){$('liveTxt').textContent='Ainda não há dados do bot '+(CFG.bot||'Kuroshio')+'. Confirma que o bot está ligado e a enviar.';$('dot').className='dot off';$('equity').textContent='—';return}
   const d=last.data, a=d.account||{}, r=d.risk||{}, t=d.terminal||{};
+  {const o=srvMs(d.server_time)-Date.parse(last.updated_at);srvOff=demo||isNaN(o)||Math.abs(o)>15*3600000?0:Math.round(o/900000)*900000;}
   cur=a.currency||'EUR';
   const age=(Date.now()+(serverNow||0)-new Date(last.updated_at).getTime())/1000;
   const limit=Math.max(90,(d.push_seconds||15)*4);
@@ -217,24 +226,24 @@ function render(){
     const dir=[l.buy?'compra':null,l.sell?'venda':null].filter(Boolean).join(' e ')||'desligado';
     return '<div class="card leg"><h3>'+esc(l.sym)+' <span class="pill '+esc(l.state)+'">'+esc(st[l.state]||l.state)+'</span><span class="pill">'+esc(l.role)+'</span></h3>'+
       '<p>'+esc(l.status)+'</p>'+
-      (l.ready?'<div class="meta"><span>Preço '+esc((l.bid==null?'—':l.bid))+'</span><span>Spread '+esc(nf(l.spread,1))+' '+esc(l.spread_unit||'')+' (máx. '+esc(nf(l.spread_limit,1))+')</span><span>ATR '+esc(nf(l.atr,1))+'</span><span>'+esc(dir)+' · risco '+esc(nf(l.risk_pct,1))+'%</span>'+(l.state==='fechado'?'<span>Próxima análise na reabertura</span>':(l.next_check?'<span>Próxima análise '+esc(String(l.next_check).slice(11,16))+'</span>':''))+'</div>':'')+
+      (l.ready?'<div class="meta"><span>Preço '+esc((l.bid==null?'—':l.bid))+'</span><span>Spread '+esc(nf(l.spread,1))+' '+esc(l.spread_unit||'')+' (máx. '+esc(nf(l.spread_limit,1))+')</span><span>ATR '+esc(nf(l.atr,1))+'</span><span>'+esc(dir)+' · risco '+esc(nf(l.risk_pct,1))+'%</span>'+(l.state==='fechado'?'<span>Próxima análise na reabertura</span>':(l.next_check?'<span>Próxima análise '+esc(lt(l.next_check,'hm'))+'</span>':''))+'</div>':'')+
       fl(l.filters_buy,'compra')+fl(l.filters_sell,'venda')+'</div>'}).join('')||'<p class="empty">Sem mercados.</p>';
 
   // Posições
   const ps=d.positions||[];
-  $('positions').innerHTML=ps.length?ps.map(x=>{const res=(x.profit||0)+(x.swap||0);return '<div class="pos"><div class="ph"><b>'+esc(x.sym)+' · '+esc(x.side)+' '+esc(nf(x.volume))+' lotes</b><b class="'+cls(res)+'">'+esc(sign(res))+'</b></div><div class="meta"><span>Entrada '+esc(x.open)+' → '+esc(x.price)+'</span><span>Stop '+esc((x.sl==null?'sem stop':x.sl))+'</span><span>'+esc(x.r==null?'R —':nf(x.r)+' R')+'</span><span>Se o stop bater: <span class="'+cls(x.at_sl)+'">'+esc(x.at_sl==null?'—':sign(x.at_sl))+'</span></span><span>Swap '+esc(sign(x.swap))+'</span><span>Aberta '+esc(String(x.time).slice(0,16))+'</span></div></div>'}).join(''):'<p class="empty">Sem posições abertas.</p>';
+  $('positions').innerHTML=ps.length?ps.map(x=>{const res=(x.profit||0)+(x.swap||0);return '<div class="pos"><div class="ph"><b>'+esc(x.sym)+' · '+esc(x.side)+' '+esc(nf(x.volume))+' lotes</b><b class="'+cls(res)+'">'+esc(sign(res))+'</b></div><div class="meta"><span>Entrada '+esc(x.open)+' → '+esc(x.price)+'</span><span>Stop '+esc((x.sl==null?'sem stop':x.sl))+'</span><span>'+esc(x.r==null?'R —':nf(x.r)+' R')+'</span><span>Se o stop bater: <span class="'+cls(x.at_sl)+'">'+esc(x.at_sl==null?'—':sign(x.at_sl))+'</span></span><span>Swap '+esc(sign(x.swap))+'</span><span>Aberta '+esc(lt(x.time,'dmhm'))+'</span></div></div>'}).join(''):'<p class="empty">Sem posições abertas.</p>';
 
   // Negócios
   const ds=d.deals||[];
   const why={stop:'stop',bot:'saída do bot',manual:'manual',alvo:'alvo','stop out':'stop out',outro:'outro'};
-  $('deals').innerHTML=ds.length?'<table><thead><tr><th>Data</th><th>Mercado</th><th class="hide-s">Lado</th><th class="hide-s">Lotes</th><th>Saída</th><th>Resultado</th></tr></thead><tbody>'+ds.map(x=>'<tr><td>'+esc(String(x.time).slice(5,16).replace('.','/'))+'</td><td>'+esc(x.sym)+'</td><td class="hide-s">'+esc(x.side)+'</td><td class="hide-s">'+esc(nf(x.volume))+'</td><td>'+esc(why[x.reason]||x.reason)+'</td><td class="'+cls(x.net)+'">'+esc(sign(x.net))+'</td></tr>').join('')+'</tbody></table>':'<p class="empty">Ainda não há negócios fechados.</p>';
+  $('deals').innerHTML=ds.length?'<table><thead><tr><th>Data</th><th>Mercado</th><th class="hide-s">Lado</th><th class="hide-s">Lotes</th><th>Saída</th><th>Resultado</th></tr></thead><tbody>'+ds.map(x=>'<tr><td>'+esc(lt(x.time,'dmhm'))+'</td><td>'+esc(x.sym)+'</td><td class="hide-s">'+esc(x.side)+'</td><td class="hide-s">'+esc(nf(x.volume))+'</td><td>'+esc(why[x.reason]||x.reason)+'</td><td class="'+cls(x.net)+'">'+esc(sign(x.net))+'</td></tr>').join('')+'</tbody></table>':'<p class="empty">Ainda não há negócios fechados.</p>';
 
   // Registo
   const ns=d.notes||[];
-  $('notes').innerHTML=ns.length?ns.map(x=>'<li><time>'+esc(x.t)+'</time>'+esc(x.m)+'</li>').join(''):'<li class="empty">Sem mensagens desde o arranque.</li>';
+  $('notes').innerHTML=ns.length?ns.map(x=>'<li><time>'+esc(lt(x.t))+'</time>'+esc(x.m)+'</li>').join(''):'<li class="empty">Sem mensagens desde o arranque.</li>';
 
   // Sistema
-  const sy=[['Versão da app',APP_VERSION+(APK?' (Android '+APK+')':' (browser)')],['Versão do bot',d.version],['Estado',d.state],['Conta',a.login+' ('+a.type+')'],['Corretora',a.company],['Servidor',a.server],['Alavancagem','1:'+a.leverage],['Ligado à corretora',t.connected?'sim':'não'],['Ping',nf(t.ping_ms,0)+' ms'],['Algo Trading',t.algo_trading?'ligado':'desligado'],['Bot pode negociar',t.ea_trading&&t.account_trading?'sim':'não'],['Build do MT5',t.build],['Hora do servidor',d.server_time],['Hora do PC',d.pc_time],['Bot iniciado',d.started],['Envio a cada',(d.push_seconds||'—')+' s'],['Número mágico',d.settings&&d.settings.magic],['Risco USDJPY',d.settings&&nf(d.settings.core_risk,1)+'%'],['Risco '+(d.settings&&d.settings.sat1||'satélite 1'),d.settings&&nf(d.settings.sat1_risk,1)+'%'],['Risco '+(d.settings&&d.settings.sat2||'satélite 2'),d.settings&&nf(d.settings.sat2_risk,1)+'%'],['Posições de fora do bot',r.other_positions]];
+  const sy=[['Versão da app',APP_VERSION+(APK?' (Android '+APK+')':' (browser)')],['Versão do bot',d.version],['Estado',d.state],['Conta',a.login+' ('+a.type+')'],['Corretora',a.company],['Servidor',a.server],['Alavancagem','1:'+a.leverage],['Ligado à corretora',t.connected?'sim':'não'],['Ping',nf(t.ping_ms,0)+' ms'],['Algo Trading',t.algo_trading?'ligado':'desligado'],['Bot pode negociar',t.ea_trading&&t.account_trading?'sim':'não'],['Build do MT5',t.build],['Hora local (telemóvel)',lt(d.server_time)],['Hora do servidor',d.server_time+' (UTC'+(srvOff>=0?'+':'−')+(Math.abs(srvOff)/3600000)+')'],['Hora do PC',d.pc_time],['Bot iniciado',lt(d.started)],['Envio a cada',(d.push_seconds||'—')+' s'],['Número mágico',d.settings&&d.settings.magic],['Risco USDJPY',d.settings&&nf(d.settings.core_risk,1)+'%'],['Risco '+(d.settings&&d.settings.sat1||'satélite 1'),d.settings&&nf(d.settings.sat1_risk,1)+'%'],['Risco '+(d.settings&&d.settings.sat2||'satélite 2'),d.settings&&nf(d.settings.sat2_risk,1)+'%'],['Posições de fora do bot',r.other_positions]];
   $('sys').innerHTML=sy.map(x=>'<dt>'+esc(x[0])+'</dt><dd>'+esc((x[1]==null?'—':x[1]))+'</dd>').join('');
   drawChart();
 }

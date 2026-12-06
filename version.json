@@ -1,6 +1,6 @@
 {
-  "web": "1.1.1",
-  "web_notes": "Compatível com telemóveis Android mais antigos.",
+  "web": "1.2.0",
+  "web_notes": "As horas passam a aparecer na hora local do telemóvel.",
   "apk": 1,
   "apk_name": "1.0",
   "apk_url": "https://tjam87.github.io/kuroshio-app/kuroshio.apk",
