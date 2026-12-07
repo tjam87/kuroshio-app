@@ -128,7 +128,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;font-size:1
 const $=id=>document.getElementById(id);
 const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k){try{return JSON.parse(localStorage.getItem('top1.'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('top1.'+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem('top1.'+k)}catch(e){}}};
-const APP_VERSION='1.3.0';
+const APP_VERSION='1.3.1';
 const APK=+((navigator.userAgent.match(/KuroshioAPK\/(\d+)/)||[])[1]||0);
 const CFG=window.KUROSHIO||{};let code=LS.get('code'), demo=false, last=null, hist=[], range=7, timer=null, cur='EUR', serverNow=null;
 const nf=(v,d=2)=>v==null||isNaN(v)?'—':Number(v).toLocaleString('pt-PT',{minimumFractionDigits:d,maximumFractionDigits:d});
@@ -179,6 +179,8 @@ function fakeHist(j){const out=[],n=range*24*12,e=j.account.equity;for(let i=0;i
 // O MT5 envia as horas no relógio do servidor da corretora. A diferença para a hora real
 // calcula-se com a hora do servidor e o momento (UTC) em que o Supabase recebeu o envio.
 let srvOff=0;
+const openSet=new Set((()=>{try{return JSON.parse(localStorage.getItem('kOpen')||'[]')}catch(e){return[]}})());
+document.addEventListener('toggle',e=>{const k=e.target&&e.target.dataset&&e.target.dataset.k;if(!k)return;e.target.open?openSet.add(k):openSet.delete(k);try{localStorage.setItem('kOpen',JSON.stringify([...openSet]))}catch(_){}},true);
 const p2=n=>String(n).padStart(2,'0');
 function srvMs(v){const m=/^(\d{4})\.(\d{2})\.(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?/.exec(String(v||''));return m?Date.UTC(+m[1],m[2]-1,+m[3],+m[4],+m[5],+(m[6]||0)):NaN}
 function lt(v,f){const ms=srvMs(v);if(isNaN(ms))return v==null?'—':String(v);const d=demo?new Date(ms+new Date(ms).getTimezoneOffset()*60000):new Date(ms-srvOff);
@@ -230,7 +232,7 @@ function render(){
     }return ''};
   const st={posicao:'Em posição',pronto:'Quase a entrar',espera:'À espera',fechado:'Mercado fechado',erro:'Sem dados'};
   $('legs').innerHTML=(d.legs||[]).map(l=>{
-    const fl=(arr,lab)=>arr&&arr.length?'<details><summary>Condições de '+lab+' ('+arr.filter(f=>f.ok).length+'/'+arr.length+' cumpridas)</summary><ul class="flt">'+arr.map(f=>'<li><i class="'+(f.ok?'ok':'no')+'">'+(f.ok?'&#10003;':'&#10007;')+'</i><span>'+esc(f.n)+'<small>'+esc(f.v)+(rule(f.n,lab==='compra',f.v)?' <em>'+esc(rule(f.n,lab==='compra',f.v))+'</em>':'')+'</small></span></li>').join('')+'</ul></details>':'';
+    const fl=(arr,lab)=>arr&&arr.length?'<details data-k="'+esc(l.sym+'|'+lab)+'"'+(openSet.has(l.sym+'|'+lab)?' open':'')+'><summary>Condições de '+lab+' ('+arr.filter(f=>f.ok).length+'/'+arr.length+' cumpridas)</summary><ul class="flt">'+arr.map(f=>'<li><i class="'+(f.ok?'ok':'no')+'">'+(f.ok?'&#10003;':'&#10007;')+'</i><span>'+esc(f.n)+'<small>'+esc(f.v)+(rule(f.n,lab==='compra',f.v)?' <em>'+esc(rule(f.n,lab==='compra',f.v))+'</em>':'')+'</small></span></li>').join('')+'</ul></details>':'';
     const dir=[l.buy?'compra':null,l.sell?'venda':null].filter(Boolean).join(' e ')||'desligado';
     return '<div class="card leg"><h3>'+esc(l.sym)+' <span class="pill '+esc(l.state)+'">'+esc(st[l.state]||l.state)+'</span><span class="pill">'+esc(l.role)+'</span></h3>'+
       '<p>'+esc(l.status)+'</p>'+
