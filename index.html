@@ -42,7 +42,7 @@ section{margin-top:18px}
 h2{font-size:18px;margin:0 0 10px 4px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
-.kpi b{display:block;font-size:22px;white-space:nowrap}.kpi span{color:var(--mut);font-size:13px}
+.kpi{min-width:0;container-type:inline-size}.kpi b{display:block;font-size:22px;font-size:min(22px,14.5cqi);white-space:nowrap}@supports not (font-size:1cqi){.kpi b{white-space:normal;overflow-wrap:anywhere}}.kpi span{color:var(--mut);font-size:13px}
 .alerts .card{border-color:var(--acc);margin-bottom:8px;display:flex;gap:10px;align-items:flex-start}
 .alerts .card::before{content:"!";flex:none;width:24px;height:24px;border-radius:50%;background:var(--acc);color:#fff;font-weight:700;display:grid;place-items:center}
 .legs{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px}
@@ -55,7 +55,7 @@ details{margin-top:8px}summary{cursor:pointer;color:var(--mut);font-size:14px;mi
 .flt{list-style:none;padding:0;margin:6px 0 0;font-size:14px}
 .flt li{display:grid;grid-template-columns:22px 1fr;gap:6px;padding:5px 0;border-top:1px solid var(--line)}
 .flt i{font-style:normal;font-weight:700}.flt .ok{color:var(--good)}.flt .no{color:var(--bad)}
-.flt small{display:block;color:var(--mut)}
+.flt small{display:block;color:var(--mut)}.flt em{font-style:normal}
 table{border-collapse:collapse;width:100%;font-size:14px}
 th,td{text-align:right;padding:8px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
 th{color:var(--mut);font-weight:600;font-size:12px}th:first-child,td:first-child{text-align:left}
@@ -67,7 +67,7 @@ th{color:var(--mut);font-weight:600;font-size:12px}th:first-child,td:first-child
 dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;font-size:14px}dt{color:var(--mut)}dd{margin:0;text-align:right;overflow-wrap:anywhere}
 .empty{color:var(--mut);font-size:14px}
 .pos{padding:10px 0;border-bottom:1px solid var(--line)}.pos:last-child{border:0}.ph{display:flex;justify-content:space-between;gap:10px;margin-bottom:4px}.ph b{white-space:nowrap}
-@media(max-width:600px){.kpi b{font-size:19px}}
+@media(max-width:600px){.kpi b{font-size:19px;font-size:min(19px,14.5cqi)}}
 .login{max-width:460px;margin:24px auto;padding:0 12px}
 .login label{display:block;font-size:14px;color:var(--mut);margin:12px 0 4px}
 .login input{width:100%;min-height:46px;font-size:16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 12px}
@@ -128,7 +128,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;font-size:1
 const $=id=>document.getElementById(id);
 const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k){try{return JSON.parse(localStorage.getItem('top1.'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('top1.'+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem('top1.'+k)}catch(e){}}};
-const APP_VERSION='1.2.2';
+const APP_VERSION='1.3.0';
 const APK=+((navigator.userAgent.match(/KuroshioAPK\/(\d+)/)||[])[1]||0);
 const CFG=window.KUROSHIO||{};let code=LS.get('code'), demo=false, last=null, hist=[], range=7, timer=null, cur='EUR', serverNow=null;
 const nf=(v,d=2)=>v==null||isNaN(v)?'—':Number(v).toLocaleString('pt-PT',{minimumFractionDigits:d,maximumFractionDigits:d});
@@ -214,15 +214,23 @@ function render(){
   $('alerts').innerHTML=al.map(x=>'<div class="card">'+esc(x)+'</div>').join('');
 
   // KPIs
-  const k=[['Saldo',money(a.balance)],['Capital',money(a.equity)],['Lucro aberto',sign(a.profit)],['Margem usada',money(a.margin)],['Margem livre',money(a.free_margin)],['Nível de margem',a.margin>0?nf(a.margin_level,0)+'%':'sem posições'],['Queda desde o máximo',nf(a.dd)+'%'],['Máximo do capital',money(a.peak)],['Risco aberto',r.open_risk_pct==null?'desconhecido':nf(r.open_risk_pct)+'% (máx. '+nf(r.max_open_risk_pct,1)+'%)']];
+  const k=[['Saldo',money(a.balance)],['Capital',money(a.equity)],['Lucro aberto',sign(a.profit)],['Margem usada',money(a.margin)],['Margem livre',money(a.free_margin)],['Nível de margem',a.margin>0?nf(a.margin_level,0)+'%':'sem posições'],['Queda desde o máximo',nf(a.dd)+'%'],['Máximo do capital',money(a.peak)],['Risco aberto'+(r.max_open_risk_pct==null?'':' (máx. '+nf(r.max_open_risk_pct,1)+'%)'),r.open_risk_pct==null?'desconhecido':nf(r.open_risk_pct)+'%']];
   $('kpis').innerHTML=k.map(x=>'<div class="card kpi"><b>'+esc(x[1])+'</b><span>'+esc(x[0])+'</span></div>').join('');
   const p=d.pnl||{},names=[['today','Hoje'],['week','Semana'],['month','Mês'],['year','Ano']];
   $('pnl').innerHTML=names.map(([key,lab])=>{const x=p[key]||{};return '<div class="card kpi"><b class="'+cls(x.net)+'">'+esc(sign(x.net))+'</b><span>'+esc(lab)+' · '+esc(x.trades||0)+' negócios'+(x.trades?', '+Math.round(100*(x.wins||0)/x.trades)+'% ganhos':'')+'</span></div>'}).join('');
 
   // Mercados
+  const rule=(n,buy,v)=>{const e=/EMA(\d+)[^\/]*\/\s*EMA(\d+)/.exec(v)||[],m=/EMA(\d+)/.exec(v)||[],up=buy?'acima':'abaixo';
+    switch(n){
+      case 'Médias H1':return e[1]?'(EMA'+e[1]+' '+up+' da EMA'+e[2]+')':'';
+      case 'Tendência diária':return '(fecho '+up+' da EMA'+(m[1]||'')+(/\(a (subir|descer)\)/.test(v)?' e EMA a '+(buy?'subir':'descer'):'')+')';
+      case 'Momento semanal':return '(tem de estar '+up+')';
+      case 'Força diária':return buy?'(+DI acima do -DI)':'(-DI acima do +DI)';
+      case 'Rompimento':return buy?'(fecho acima do máximo)':'(fecho abaixo do mínimo)';
+    }return ''};
   const st={posicao:'Em posição',pronto:'Quase a entrar',espera:'À espera',fechado:'Mercado fechado',erro:'Sem dados'};
   $('legs').innerHTML=(d.legs||[]).map(l=>{
-    const fl=(arr,lab)=>arr&&arr.length?'<details><summary>Condições de '+lab+' ('+arr.filter(f=>f.ok).length+'/'+arr.length+' cumpridas)</summary><ul class="flt">'+arr.map(f=>'<li><i class="'+(f.ok?'ok':'no')+'">'+(f.ok?'&#10003;':'&#10007;')+'</i><span>'+esc(f.n)+'<small>'+esc(f.v)+'</small></span></li>').join('')+'</ul></details>':'';
+    const fl=(arr,lab)=>arr&&arr.length?'<details><summary>Condições de '+lab+' ('+arr.filter(f=>f.ok).length+'/'+arr.length+' cumpridas)</summary><ul class="flt">'+arr.map(f=>'<li><i class="'+(f.ok?'ok':'no')+'">'+(f.ok?'&#10003;':'&#10007;')+'</i><span>'+esc(f.n)+'<small>'+esc(f.v)+(rule(f.n,lab==='compra',f.v)?' <em>'+esc(rule(f.n,lab==='compra',f.v))+'</em>':'')+'</small></span></li>').join('')+'</ul></details>':'';
     const dir=[l.buy?'compra':null,l.sell?'venda':null].filter(Boolean).join(' e ')||'desligado';
     return '<div class="card leg"><h3>'+esc(l.sym)+' <span class="pill '+esc(l.state)+'">'+esc(st[l.state]||l.state)+'</span><span class="pill">'+esc(l.role)+'</span></h3>'+
       '<p>'+esc(l.status)+'</p>'+
