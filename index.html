@@ -128,7 +128,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;font-size:1
 const $=id=>document.getElementById(id);
 const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k){try{return JSON.parse(localStorage.getItem('top1.'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('top1.'+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem('top1.'+k)}catch(e){}}};
-const APP_VERSION='1.2.0';
+const APP_VERSION='1.2.1';
 const APK=+((navigator.userAgent.match(/KuroshioAPK\/(\d+)/)||[])[1]||0);
 const CFG=window.KUROSHIO||{};let code=LS.get('code'), demo=false, last=null, hist=[], range=7, timer=null, cur='EUR', serverNow=null;
 const nf=(v,d=2)=>v==null||isNaN(v)?'—':Number(v).toLocaleString('pt-PT',{minimumFractionDigits:d,maximumFractionDigits:d});
@@ -282,7 +282,7 @@ $('demoBtn').addEventListener('click',()=>start(true));
 function start(isDemo){demo=isDemo;show('app');load();clearInterval(timer);timer=setInterval(()=>{if(document.visibilityState==='visible')load()},30000)}
 setInterval(()=>{if(document.visibilityState==='visible')checkUpdate()},300000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;checkUpdate();if(!$('appView').classList.contains('hidden'))load()});
-setInterval(()=>{if(last&&!$('appView').classList.contains('hidden'))render()},10000);
+setInterval(()=>{if(last&&!$('appView').classList.contains('hidden'))render()},60000);
 
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 checkUpdate();

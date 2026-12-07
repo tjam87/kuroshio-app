@@ -1,6 +1,6 @@
 {
-  "web": "1.2.0",
-  "web_notes": "As horas passam a aparecer na hora local do telemóvel.",
+  "web": "1.2.1",
+  "web_notes": "O tempo desde a última atualização passa a ser recalculado a cada 60 s.",
   "apk": 1,
   "apk_name": "1.0",
   "apk_url": "https://tjam87.github.io/kuroshio-app/kuroshio.apk",
