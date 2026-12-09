@@ -129,7 +129,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;font-size:1
 const $=id=>document.getElementById(id);
 const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k){try{return JSON.parse(localStorage.getItem('top1.'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('top1.'+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem('top1.'+k)}catch(e){}}};
-const APP_VERSION='1.3.3';
+const APP_VERSION='1.3.4';
 const APK=+((navigator.userAgent.match(/KuroshioAPK\/(\d+)/)||[])[1]||0);
 const CFG=window.KUROSHIO||{};let code=LS.get('code'), demo=false, last=null, hist=[], range=7, timer=null, cur='EUR', serverNow=null;
 const nf=(v,d=2)=>v==null||isNaN(v)?'—':Number(v).toLocaleString('pt-PT',{minimumFractionDigits:d,maximumFractionDigits:d});
@@ -254,7 +254,7 @@ function render(){
   $('notes').innerHTML=ns.length?ns.map(x=>'<li><time>'+esc(lt(x.t))+'</time>'+esc(x.m)+'</li>').join(''):'<li class="empty">Sem mensagens desde o arranque.</li>';
 
   // Sistema
-  const sy=[['Versão da app',APP_VERSION+(APK?' (Android '+APK+')':' (browser)')],['Versão do bot',d.version],['Estado',d.state],['Conta',a.login+' ('+a.type+')'],['Corretora',a.company],['Servidor',a.server],['Alavancagem','1:'+a.leverage],['Ligado à corretora',t.connected?'sim':'não'],['Ping',nf(t.ping_ms,0)+' ms'],['Algo Trading',t.algo_trading?'ligado':'desligado'],['Bot pode negociar',t.ea_trading&&t.account_trading?'sim':'não'],['Build do MT5',t.build],['Hora local (telemóvel)',lt(d.server_time)],['Hora do servidor',d.server_time+' (UTC'+(srvOff>=0?'+':'−')+(Math.abs(srvOff)/3600000)+')'],['Hora do PC',d.pc_time],['Bot iniciado',lt(d.started)],['Envio a cada',(d.push_seconds||'—')+' s'],['Número mágico',d.settings&&d.settings.magic],['Risco USDJPY',d.settings&&nf(d.settings.core_risk,1)+'%'],['Risco '+(d.settings&&d.settings.sat1||'satélite 1'),d.settings&&nf(d.settings.sat1_risk,1)+'%'],['Risco '+(d.settings&&d.settings.sat2||'satélite 2'),d.settings&&nf(d.settings.sat2_risk,1)+'%'],['Posições de fora do bot',r.other_positions]];
+  const sy=[['Versão da app',APP_VERSION+(APK?' (Android '+APK+')':' (browser)')],['Versão do bot',d.version],['Estado',d.state],['Conta',(a.login!=null?a.login:'oculto')+' ('+a.type+')'],['Corretora',a.company],['Servidor',a.server],['Alavancagem','1:'+a.leverage],['Ligado à corretora',t.connected?'sim':'não'],['Ping',nf(t.ping_ms,0)+' ms'],['Algo Trading',t.algo_trading?'ligado':'desligado'],['Bot pode negociar',t.ea_trading&&t.account_trading?'sim':'não'],['Build do MT5',t.build],['Hora local (telemóvel)',lt(d.server_time)],['Hora do servidor',d.server_time+' (UTC'+(srvOff>=0?'+':'−')+(Math.abs(srvOff)/3600000)+')'],['Hora do PC',d.pc_time],['Bot iniciado',lt(d.started)],['Envio a cada',(d.push_seconds||'—')+' s'],['Número mágico',d.settings&&d.settings.magic],['Risco USDJPY',d.settings&&nf(d.settings.core_risk,1)+'%'],['Risco '+(d.settings&&d.settings.sat1||'satélite 1'),d.settings&&nf(d.settings.sat1_risk,1)+'%'],['Risco '+(d.settings&&d.settings.sat2||'satélite 2'),d.settings&&nf(d.settings.sat2_risk,1)+'%'],['Posições de fora do bot',r.other_positions]];
   $('sys').innerHTML=sy.map(x=>'<dt>'+esc(x[0])+'</dt><dd>'+esc((x[1]==null?'—':x[1]))+'</dd>').join('');
   drawChart();
 }
