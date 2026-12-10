@@ -129,9 +129,9 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;font-size:1
 const $=id=>document.getElementById(id);
 const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k){try{return JSON.parse(localStorage.getItem('top1.'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('top1.'+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem('top1.'+k)}catch(e){}}};
-const APP_VERSION='1.3.5';
+const APP_VERSION='1.3.6';
 const APK=+((navigator.userAgent.match(/KuroshioAPK\/(\d+)/)||[])[1]||0);
-const CFG=window.KUROSHIO||{};let code=LS.get('code'), demo=false, last=null, hist=[], histMin=null, range=7, timer=null, cur='EUR', serverNow=null;
+const CFG=window.KUROSHIO||{};let code=LS.get('code'), demo=false, last=null, hist=[], histMin=null, dealsLog=null, range=7, timer=null, cur='EUR', serverNow=null;
 const nf=(v,d=2)=>v==null||isNaN(v)?'—':Number(v).toLocaleString('pt-PT',{minimumFractionDigits:d,maximumFractionDigits:d});
 const money=v=>v==null?'—':nf(v)+' '+cur;
 const sign=v=>v==null?'—':(v>0?'+':'')+nf(v)+' '+cur;
@@ -155,7 +155,7 @@ async function load(){
       const d=await dashboard(code);
       serverNow=d.now?new Date(d.now).getTime()-Date.now():null;
       last=d.updated_at?{updated_at:d.updated_at,data:d.data}:null;
-      hist=d.history||[];histMin=d.hist_min||null;
+      hist=d.history||[];histMin=d.hist_min||null;dealsLog=d.deals_log&&d.deals_log.length?d.deals_log:null;
     }
     render();
   }catch(e){
@@ -251,9 +251,9 @@ function render(){
   $('positions').innerHTML=ps.length?ps.map(x=>{const res=(x.profit||0)+(x.swap||0);return '<div class="pos"><div class="ph"><b>'+esc(x.sym)+' · '+esc(x.side)+' '+esc(nf(x.volume))+' lotes</b><b class="'+cls(res)+'">'+esc(sign(res))+'</b></div><div class="meta"><span>Entrada '+esc(x.open)+' → '+esc(x.price)+'</span><span>Stop '+esc((x.sl==null?'sem stop':x.sl))+'</span><span>'+esc(x.r==null?'R —':nf(x.r)+' R')+'</span><span>Se o stop bater: <span class="'+cls(x.at_sl)+'">'+esc(x.at_sl==null?'—':sign(x.at_sl))+'</span></span><span>Swap '+esc(sign(x.swap))+'</span><span>Aberta '+esc(lt(x.time,'dmhm'))+'</span></div></div>'}).join(''):'<p class="empty">Sem posições abertas.</p>';
 
   // Negócios
-  const ds=d.deals||[];
+  const ds=dealsLog||(d.deals||[]).map(x=>Object.assign({},x,{bot:null,version:null}));const px=v=>v==null||v===''?'—':String(v);
   const why={stop:'stop',bot:'saída do bot',manual:'manual',alvo:'alvo','stop out':'stop out',outro:'outro'};
-  $('deals').innerHTML=ds.length?'<table><thead><tr><th>Data</th><th>Mercado</th><th class="hide-s">Lado</th><th class="hide-s">Lotes</th><th>Saída</th><th>Resultado</th></tr></thead><tbody>'+ds.map(x=>'<tr><td>'+esc(lt(x.time,'dmhm'))+'</td><td>'+esc(x.sym)+'</td><td class="hide-s">'+esc(x.side)+'</td><td class="hide-s">'+esc(nf(x.volume))+'</td><td>'+esc(why[x.reason]||x.reason)+'</td><td class="'+cls(x.net)+'">'+esc(sign(x.net))+'</td></tr>').join('')+'</tbody></table>':'<p class="empty">Ainda não há negócios fechados.</p>';
+  $('deals').innerHTML=ds.length?'<table><thead><tr><th>Data</th><th>Mercado</th><th class="hide-s">Lado</th><th class="hide-s">Lotes</th><th class="hide-s">Entrada</th><th class="hide-s">Saída</th><th>Motivo</th><th>Resultado</th><th class="hide-s">Bot</th></tr></thead><tbody>'+ds.map(x=>'<tr><td>'+esc(lt(x.time,'dmhm'))+'</td><td>'+esc(x.sym)+'</td><td class="hide-s">'+esc(x.side)+'</td><td class="hide-s">'+esc(nf(x.volume))+'</td><td class="hide-s">'+esc(px(x.entry))+'</td><td class="hide-s">'+esc(px(x.price))+'</td><td>'+esc(why[x.reason]||x.reason)+'</td><td class="'+cls(x.net)+'">'+esc(sign(x.net))+'</td><td class="hide-s">'+esc(x.bot?x.bot+(x.version?' v'+x.version:''):'—')+'</td></tr>').join('')+'</tbody></table>':'<p class="empty">Ainda não há negócios fechados.</p>';
 
   // Registo
   const ns=d.notes||[];
