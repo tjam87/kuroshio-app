@@ -21,7 +21,7 @@
   "free_margin": 13281.3,
   "margin_level": 550.2,
   "peak": 16410.0,
-  "dd": 1.09
+  "dd": 1.09, "min": 15120.4, "min_time": "2026.12.08 14:32:10"
  },
  "risk": {
   "open_risk": 420.5,
