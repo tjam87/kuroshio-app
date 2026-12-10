@@ -79,13 +79,41 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;font-size:1
 .upd{position:fixed;left:12px;right:12px;bottom:12px;z-index:50;max-width:560px;margin:0 auto;background:var(--card);color:var(--ink);border:1px solid var(--sky);border-radius:14px;padding:12px 14px;box-shadow:0 6px 24px rgba(0,0,0,.35);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .upd p{margin:0;flex:1 1 200px;font-size:14px}.upd small{display:block;color:var(--mut);margin-top:2px}.upd a.btn{text-decoration:none;display:inline-flex;align-items:center}
 @media(max-width:600px){table{font-size:13px}th,td{padding:7px 4px}.hide-s{display:none}}
+
+/* Touro & Urso: mancha e linha do topo pelo total das posições abertas; barra dos mercados pelo resultado */
+:root{--bull:#22c55e;--bear:#ef4444}
+.top{position:relative;isolation:isolate}
+.top::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;transition:background .6s}
+[data-mood=bull] .top::before{background:radial-gradient(700px 260px at 0% 0%,rgba(34,197,94,.3),transparent 75%)}
+[data-mood=bear] .top::before{background:radial-gradient(700px 260px at 0% 0%,rgba(239,68,68,.3),transparent 75%)}
+[data-mood=bull] .top{box-shadow:inset 0 -3px 0 var(--bull)}[data-mood=bear] .top{box-shadow:inset 0 -3px 0 var(--bear)}
+.leg{border-left:4px solid var(--line)}.leg.res-ganho{border-left-color:var(--bull)}.leg.res-perda{border-left-color:var(--bear)}
+.hero{position:relative}
+#dmlogo{position:absolute;right:0;bottom:-4px;width:min(250px,34%);opacity:.92;pointer-events:none}
+#dmlogo svg{display:block;width:100%;height:auto;filter:drop-shadow(0 2px 6px rgba(0,0,0,.4))}
+@media(max-width:620px){#dmlogo{position:static;width:170px;margin:0 0 8px}}
+
+/* Tema Oceano */
+[data-tema=oceano]{color-scheme:dark;--bg:#04141c;--card:rgba(255,255,255,.06);--ink:#eaf6fb;--mut:#93b8c6;--line:rgba(255,255,255,.12);--sky:#38d6c4;--top:transparent;--acc:#ffb35c;--good:#5ff0b5;--bad:#ff8f8f;--bull:#5ff0b5;--bear:#ff8f8f}
+[data-tema=oceano] body{background:radial-gradient(1200px 600px at 80% -10%,#0f4c63 0%,transparent 60%),radial-gradient(900px 500px at -10% 10%,#0b3b4c 0%,transparent 55%),#04141c;background-attachment:fixed}
+[data-tema=oceano] .card{-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-radius:22px}
+[data-tema=oceano] .big{background:linear-gradient(90deg,#eaf6fb,#38d6c4);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* esfera de tema: mostra a cor do tema que NÃO está em uso */
+.orb{width:44px;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:radial-gradient(circle at 32% 28%,#b8fff4 0%,#38d6c4 30%,#0f4c63 75%,#04141c 100%);box-shadow:inset -4px -6px 10px rgba(0,0,0,.45),0 2px 6px rgba(0,0,0,.35)}
+[data-tema=oceano] .orb{background:radial-gradient(circle at 32% 28%,#d6efff 0%,#4fb3e8 30%,#10223a 75%,#0b1726 100%)}
+#refresh{font-size:20px;padding:0}
+.touch #refresh{display:none}
+.touch,.touch body{overscroll-behavior-y:contain}
+#ptr{position:fixed;left:50%;top:0;z-index:50;width:40px;height:40px;border-radius:50%;background:var(--card);color:var(--sky);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;opacity:0;transform:translate(-50%,-50px);transition:transform .2s,opacity .2s;box-shadow:0 4px 12px rgba(0,0,0,.35);pointer-events:none}
+#ptr.pronto{color:var(--good)}#ptr.busy span{animation:r 1s linear infinite}
 </style></head><body>
 <header class="top"><div class="bar">
 <h1 id="title">Kuroshio</h1>
-<button class="btn" id="refresh" aria-label="Atualizar"><span class="spin">&#8635;</span> Atualizar</button>
+<button class="btn orb" id="temaOrb" type="button" aria-label="Mudar tema"></button><button class="btn" id="refresh" aria-label="Atualizar" title="Atualizar"><span class="spin">&#8635;</span></button>
 <button class="btn ghost" id="menu" aria-label="Definições">&#9881;</button>
 </div>
-<div class="hero" id="hero">
+<div class="hero" id="hero"><div id="dmlogo" aria-label="DreaMakers"><svg viewBox="-4 -12 472 146" aria-hidden="true"><defs><linearGradient id="dmc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".38" stop-color="#d9dee4"/><stop offset=".52" stop-color="#8b939d"/><stop offset=".7" stop-color="#c9cfd6"/><stop offset="1" stop-color="#6d747d"/></linearGradient><linearGradient id="dmgF" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9dffc0"/><stop offset=".4" stop-color="#2ee86c"/><stop offset="1" stop-color="#0d8a3a"/></linearGradient><linearGradient id="dmrF" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff8a7a"/><stop offset=".4" stop-color="#f0402c"/><stop offset="1" stop-color="#9b1c12"/></linearGradient><linearGradient id="dmln" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#dfe5ec"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><radialGradient id="dmglw"><stop offset="0" stop-color="#2ee86c" stop-opacity=".55"/><stop offset="1" stop-color="#2ee86c" stop-opacity="0"/></radialGradient></defs><ellipse cx="298" cy="70" rx="70" ry="62" fill="url(#dmglw)"/><g fill="#2b3038"><text x="8" y="110" style="font:italic 800 62px system-ui,-apple-system,Segoe UI,Roboto,sans-serif">Drea</text><text x="7" y="109" style="font:italic 800 62px system-ui,-apple-system,Segoe UI,Roboto,sans-serif">Drea</text><text x="6" y="108" style="font:italic 800 62px system-ui,-apple-system,Segoe UI,Roboto,sans-serif">Drea</text><text x="5" y="107" style="font:italic 800 62px system-ui,-apple-system,Segoe UI,Roboto,sans-serif">Drea</text><text x="4" y="106" style="font:italic 800 62px system-ui,-apple-system,Segoe UI,Roboto,sans-serif">Drea</text><text x="3" y="105" style="font:italic 800 62px system-ui,-apple-system,Segoe UI,Roboto,sans-serif">Drea</text><text x="2" y="104" style="font:italic 800 62px system-ui,-apple-system,Segoe UI,Roboto,sans-serif">Drea</text><text x="1" y="103" style="font:italic 800 62px system-ui,-apple-system,Segoe UI,Roboto,sans-serif">Drea</text></g><text x="0" y="102" fill="url(#dmc)" stroke="#fff" stroke-opacity=".7" stroke-width=".8" style="font:italic 800 62px system-ui,-apple-system,Segoe UI,Roboto,sans-serif">Drea</text><g transform="translate(150,0)"><line x1="14" y1="24" x2="14" y2="118" stroke="#2ee86c" stroke-width="2.5"/><polygon points="26,36 32,31 32,101 26,106" fill="#0a5a26"/><rect x="2" y="36" width="24" height="70" rx="2" fill="url(#dmgF)"/><g transform="translate(36,0)"><line x1="14" y1="40" x2="14" y2="112" stroke="#f0402c" stroke-width="2.5"/><polygon points="26,50 32,45 32,95 26,100" fill="#6b120c"/><rect x="2" y="50" width="24" height="50" rx="2" fill="url(#dmrF)"/></g><g transform="translate(72,0)"><line x1="14" y1="-4" x2="14" y2="118" stroke="#2ee86c" stroke-width="2.5"/><polygon points="26,14 32,9 32,101 26,106" fill="#0a5a26"/><rect x="2" y="14" width="24" height="92" rx="2" fill="url(#dmgF)"/></g><path d="M-6 112 C 30 108 60 92 86 64 S 112 18 116 2" fill="none" stroke="#9dffc0" stroke-width="2" stroke-linecap="round" opacity=".9"/></g><g fill="#2b3038"><text x="268" y="110" style="font:italic 800 62px system-ui,-apple-system,Segoe UI,Roboto,sans-serif">akers</text><text x="267" y="109" style="font:italic 800 62px system-ui,-apple-system,Segoe UI,Roboto,sans-serif">akers</text><text x="266" y="108" style="font:italic 800 62px system-ui,-apple-system,Segoe UI,Roboto,sans-serif">akers</text><text x="265" y="107" style="font:italic 800 62px system-ui,-apple-system,Segoe UI,Roboto,sans-serif">akers</text><text x="264" y="106" style="font:italic 800 62px system-ui,-apple-system,Segoe UI,Roboto,sans-serif">akers</text><text x="263" y="105" style="font:italic 800 62px system-ui,-apple-system,Segoe UI,Roboto,sans-serif">akers</text><text x="262" y="104" style="font:italic 800 62px system-ui,-apple-system,Segoe UI,Roboto,sans-serif">akers</text><text x="261" y="103" style="font:italic 800 62px system-ui,-apple-system,Segoe UI,Roboto,sans-serif">akers</text></g><text x="260" y="102" fill="url(#dmc)" stroke="#fff" stroke-opacity=".7" stroke-width=".8" style="font:italic 800 62px system-ui,-apple-system,Segoe UI,Roboto,sans-serif">akers</text><rect x="0" y="128" width="140" height="2" fill="url(#dmln)"/><rect x="262" y="128" width="190" height="2" fill="url(#dmln)"/></svg></div>
 <span class="live"><span class="dot" id="dot"></span><span id="liveTxt">A carregar…</span></span>
 <div class="big" id="equity">—</div>
 <div class="sub" id="heroSub"></div>
@@ -129,7 +157,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;font-size:1
 const $=id=>document.getElementById(id);
 const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k){try{return JSON.parse(localStorage.getItem('top1.'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('top1.'+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem('top1.'+k)}catch(e){}}};
-const APP_VERSION='1.3.6';
+const APP_VERSION='1.3.7';
 const APK=+((navigator.userAgent.match(/KuroshioAPK\/(\d+)/)||[])[1]||0);
 const CFG=window.KUROSHIO||{};let code=LS.get('code'), demo=false, last=null, hist=[], histMin=null, dealsLog=null, range=7, timer=null, cur='EUR', serverNow=null;
 const nf=(v,d=2)=>v==null||isNaN(v)?'—':Number(v).toLocaleString('pt-PT',{minimumFractionDigits:d,maximumFractionDigits:d});
@@ -200,6 +228,7 @@ function render(){
   $('liveTxt').textContent=(stopped?'Bot parado ('+d.state.replace(/^parado:\s*/,'')+')':alive?'Bot a correr':'Sem notícias do bot')+' · atualizado há '+ago(age)+(a.type?' · conta '+a.type:'')+(demo?' · exemplo':'');
   $('title').textContent=(d.bot||'Kuroshio')+(d.version?' v'+d.version:'');
   $('equity').textContent=money(a.equity);
+  document.documentElement.setAttribute('data-mood',+r.bot_profit<0?'bear':'bull');
   $('heroSub').innerHTML='Posições abertas: <span class="'+cls(r.bot_profit)+'">'+esc(sign(r.bot_profit))+'</span> · saldo '+esc(money(a.balance));
 
   // Alertas
@@ -221,9 +250,9 @@ function render(){
     const b=a.min!=null?{v:+a.min,t:lt(a.min_time),src:'bot'}:null;
     const h=histMin&&histMin.equity!=null?{v:+histMin.equity,t:new Date(histMin.ts).toLocaleString('pt-PT',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}).replace(',',''),src:'histórico da app (amostras)'}:null;
     const m=b&&h?(h.v<b.v?h:b):(b||h);
-    return m?['Mínimo do capital',money(m.v),'em '+m.t+' · fonte: '+m.src]:['Mínimo do capital','—'];
+    return m?['Mínimo do capital',money(m.v),'em '+m.t]:['Mínimo do capital','—'];
   }
-  const k=[['Saldo',money(a.balance)],['Capital',money(a.equity)],['Lucro aberto',sign(a.profit)],['Margem usada',money(a.margin)],['Margem livre',money(a.free_margin)],['Nível de margem',a.margin>0?nf(a.margin_level,0)+'%':'sem posições'],['Queda desde o máximo',nf(a.dd)+'%'],['Máximo do capital',money(a.peak)],minCard(a),['Risco aberto'+(r.max_open_risk_pct==null?'':' (máx. '+nf(r.max_open_risk_pct,1)+'%)'),r.open_risk_pct==null?'desconhecido':nf(r.open_risk_pct)+'%']];
+  const k=[['Saldo',money(a.balance)],['Capital',money(a.equity)],['Lucro aberto',sign(a.profit)],['Margem usada',money(a.margin)],['Margem livre',money(a.free_margin)],['Nível de margem',a.margin>0?nf(a.margin_level,0)+'%':'sem posições'],['Queda desde o máximo',nf(a.dd)+'%'],['Máximo do capital',money(a.peak),a.peak_time?'em '+lt(a.peak_time):''],minCard(a),['Risco aberto'+(r.max_open_risk_pct==null?'':' (máx. '+nf(r.max_open_risk_pct,1)+'%)'),r.open_risk_pct==null?'desconhecido':nf(r.open_risk_pct)+'%']];
   $('kpis').innerHTML=k.map(x=>'<div class="card kpi"><b>'+esc(x[1])+'</b><span>'+esc(x[0])+'</span>'+(x[2]?'<small>'+esc(x[2])+'</small>':'')+'</div>').join('');
   const p=d.pnl||{},names=[['today','Hoje'],['week','Semana'],['month','Mês'],['year','Ano']];
   $('pnl').innerHTML=names.map(([key,lab])=>{const x=p[key]||{};return '<div class="card kpi"><b class="'+cls(x.net)+'">'+esc(sign(x.net))+'</b><span>'+esc(lab)+' · '+esc(x.trades||0)+' negócios'+(x.trades?', '+Math.round(100*(x.wins||0)/x.trades)+'% ganhos':'')+'</span></div>'}).join('');
@@ -239,9 +268,9 @@ function render(){
     }return ''};
   const st={posicao:'Em posição',pronto:'Quase a entrar',espera:'À espera',fechado:'Mercado fechado',erro:'Sem dados'};
   $('legs').innerHTML=(d.legs||[]).map(l=>{
-    const fl=(arr,lab)=>arr&&arr.length?'<details data-k="'+esc(l.sym+'|'+lab)+'"'+(openSet.has(l.sym+'|'+lab)?' open':'')+'><summary>Condições de '+lab+' ('+arr.filter(f=>f.ok).length+'/'+arr.length+' cumpridas)</summary><ul class="flt">'+arr.map(f=>'<li><i class="'+(f.ok?'ok':'no')+'">'+(f.ok?'&#10003;':'&#10007;')+'</i><span>'+esc(f.n)+'<small>'+esc(f.v)+(rule(f.n,lab==='compra',f.v)?' <em>'+esc(rule(f.n,lab==='compra',f.v))+'</em>':'')+'</small></span></li>').join('')+'</ul></details>':'';
+    const fl=(arr,lab)=>arr&&arr.length?'<details data-k="'+esc(l.sym+'|'+lab)+'"'+(openSet.has(l.sym+'|'+lab)?' open':'')+'><summary>Condições de '+lab+' ('+arr.filter(f=>f.ok).length+'/'+arr.length+' cumpridas'+(arr.some(f=>!f.ok)?' · falta: '+esc(arr.filter(f=>!f.ok).map(f=>f.n).join(', ')):'')+')</summary><ul class="flt">'+arr.map(f=>'<li><i class="'+(f.ok?'ok':'no')+'">'+(f.ok?'&#10003;':'&#10007;')+'</i><span>'+esc(f.n)+'<small>'+esc(f.v)+(rule(f.n,lab==='compra',f.v)?' <em>'+esc(rule(f.n,lab==='compra',f.v))+'</em>':'')+'</small></span></li>').join('')+'</ul></details>':'';
     const dir=[l.buy?'compra':null,l.sell?'venda':null].filter(Boolean).join(' e ')||'desligado';
-    return '<div class="card leg"><h3>'+esc(l.sym)+' <span class="pill '+esc(l.state)+'">'+esc(st[l.state]||l.state)+'</span><span class="pill">'+esc(l.role)+'</span></h3>'+
+    return '<div class="card leg'+(l.state==='posicao'?(+l.profit<0?' res-perda':' res-ganho'):'')+'"><h3>'+esc(l.sym)+' <span class="pill '+esc(l.state)+'">'+esc(l.state==='posicao'?(l.side==='venda'?'Em venda':l.side==='compra'?'Em compra':st.posicao):l.state==='pronto'?(/Pronto para comprar/.test(l.status||'')&&/Pronto para vender/.test(l.status||'')?'Quase a entrar':/Pronto para vender/.test(l.status||'')?'Quase a vender':/Pronto para comprar/.test(l.status||'')?'Quase a comprar':st.pronto):(st[l.state]||l.state))+'</span><span class="pill">'+esc(l.role)+'</span></h3>'+
       '<p>'+esc(l.status)+'</p>'+
       (l.ready?'<dl class="mg">'+[['Preço',l.bid==null?'—':l.bid],['Spread',nf(l.spread,1)+' '+(l.spread_unit||''),'máx. '+nf(l.spread_limit,1)],['ATR',nf(l.atr,1)],['Opera',dir],['Risco',nf(l.risk_pct,1)+'%','por entrada'],['Próxima análise',l.state==='fechado'?'na reabertura':(l.next_check?lt(l.next_check,'hm'):'—')]].map(x=>'<div><dt>'+esc(x[0])+'</dt><dd>'+esc(x[1])+(x[2]?'<small>'+esc(x[2])+'</small>':'')+'</dd></div>').join('')+'</dl>':'')+
       fl(l.filters_buy,'compra')+fl(l.filters_sell,'venda')+'</div>'}).join('')||'<p class="empty">Sem mercados.</p>';
@@ -288,6 +317,17 @@ $('ranges').addEventListener('click',ev=>{const b=ev.target.closest('button');if
 $('refresh').addEventListener('click',()=>{load();checkUpdate()});
 $('menu').addEventListener('click',()=>{if($('appView').classList.contains('hidden'))return;$('sistema').scrollIntoView({behavior:'smooth'})});
 $('logout').addEventListener('click',logout);
+let tema='atual';
+function setTema(k){tema=k;if(k==='oceano')document.documentElement.setAttribute('data-tema','oceano');else document.documentElement.removeAttribute('data-tema');LS.set('tema',k);const o=$('temaOrb');o.setAttribute('aria-label',k==='oceano'?'Mudar para o tema Atual':'Mudar para o tema Oceano');o.title=o.getAttribute('aria-label')}
+$('temaOrb').addEventListener('click',()=>setTema(tema==='oceano'?'atual':'oceano'));setTema(LS.get('tema')==='oceano'?'oceano':'atual');
+// Telemóvel: puxar para baixo para atualizar (o botão fica escondido)
+(function(){const touch=window.matchMedia&&matchMedia('(pointer:coarse)').matches;if(!touch)return;document.documentElement.classList.add('touch');
+const ind=document.createElement('div');ind.id='ptr';ind.innerHTML='<span>&#8635;</span>';document.body.appendChild(ind);
+let y0=null,dy=0;const MAX=90,GO=70;
+addEventListener('touchstart',e=>{if(scrollY<=0&&!$('appView').classList.contains('hidden')){y0=e.touches[0].clientY;dy=0}else y0=null},{passive:true});
+addEventListener('touchmove',e=>{if(y0===null)return;dy=Math.max(0,e.touches[0].clientY-y0);const d=Math.min(dy,MAX);ind.style.transform='translate(-50%,'+(d-50)+'px) rotate('+(d*4)+'deg)';ind.style.opacity=Math.min(1,d/GO);ind.classList.toggle('pronto',dy>=GO)},{passive:true});
+addEventListener('touchend',async()=>{if(y0===null)return;y0=null;if(dy>=GO){ind.classList.add('busy');ind.style.transform='translate(-50%,20px)';try{await load();checkUpdate()}finally{ind.classList.remove('busy','pronto')}}ind.style.transform='';ind.style.opacity=0;dy=0});
+})();
 function logout(){code=null;demo=false;LS.del('code');clearInterval(timer);show('login');$('fCode').value=''}
 $('loginForm').addEventListener('submit',async ev=>{
   ev.preventDefault();$('loginMsg').textContent='';
