@@ -149,114 +149,8 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;font-size:1
 <p class="note" id="chartNote"></p></div></section>
 <section id="negocios"><h2>Últimos negócios fechados</h2><div class="card scroll" id="deals"></div></section>
 <section id="registo"><h2>Registo do bot</h2><div class="card"><ul class="log" id="notes"></ul></div></section>
-<section id="comofunciona" class="hidden"><h2>Como funciona</h2><div class="card guia">
-<h3>Em uma frase</h3>
-<p>O Kuroshio é um robô que <b>segue tendências</b>. Não tenta adivinhar o topo nem o fundo: espera que o mercado mostre para onde vai, entra a favor, e sai quando a força acaba. Tal como a corrente marítima que lhe dá o nome, aproveita correntes que já estão em movimento.</p>
-<p><b>Analogia:</b> é como um surfista. Não cria a onda; espera por ela, apanha-a quando já está a formar-se e salta antes de rebentar na praia. Perde muitas ondas pequenas, mas as boas pagam todas as outras.</p>
-<h3>As peças do robô (módulos)</h3>
-<p>Na app, cada negócio aparece com o nome do módulo que o abriu. No MetaTrader 5, o comentário da ordem diz o mesmo (por exemplo <code>Kuroshio 4.50 Nucleo BUY#3</code>).</p>
-<details><summary>1. Núcleo — USDJPY (dólar contra iene)</summary><div>
-<p>É o motor principal e o que mais rende.</p>
-<ul>
-<li><b>Quando entra:</b> só compra, e só quando a tendência de fundo do dólar contra o iene é de subida (vista em gráficos diários e semanais) <b>e</b> o preço passa acima do máximo das últimas 24 horas.</li>
-<li><b>Quanto arrisca:</b> 3,5% da conta por entrada. Numa conta de 10 000 €, se o stop for atingido, perde-se cerca de <b>350 €</b>.</li>
-<li><b>Pirâmide:</b> se a subida continuar, pode acrescentar mais entradas (até 9). Mas só acrescenta quando as anteriores já estão protegidas, porque o risco total em aberto nunca passa de 4,5% da conta.</li>
-<ul>
-<li><i>Analogia:</i> é como construir um prédio. Só se acrescenta um andar quando os de baixo já estão firmes.</li>
-</ul>
-<li><b>Proteções de cada posição:</b></li>
-<ul>
-<li><b>Stop inicial:</b> uma distância de segurança abaixo da entrada (2,5× a oscilação média por hora).</li>
-<li><b>Ponto morto:</b> quando a posição ganha o mesmo que arriscava, o stop sobe para o preço de entrada. A partir daí, no pior caso sai a zeros.</li>
-<li><b>Stop que segue o preço:</b> quando ganha o dobro do que arriscava, o stop passa a seguir o preço por baixo, como uma rede que sobe com o trapezista.</li>
-</ul>
-<li><b>Quando sai:</b> se o preço fechar abaixo do mínimo das últimas 48 horas, a subida perdeu força e fecha.</li>
-</ul>
-<p><b>Exemplo:</b> o USDJPY está em 150,00 e sobe para 150,60, acima do máximo do dia. O robô compra 1 posição com stop em ~149,60. O preço sobe para 151,00, e o stop passa para 150,60 (ponto morto). Continua até 152,00, e o robô acrescenta outra compra. Dois dias depois o preço cai abaixo do mínimo das 48 horas, e o robô fecha tudo com lucro.</p>
-</div></details>
-<details><summary>2. Satélites — Nasdaq (UsaTec) e Ouro (GOLD)</summary><div>
-<p>Mesma ideia do núcleo, noutros mercados, com risco menor.</p>
-<ul>
-<li><b>Nasdaq:</b> só compras, 1,5% por entrada.</li>
-<li><b>Ouro:</b> compras e vendas, 1% por entrada.</li>
-<li>Entram quando o preço rompe o máximo (ou mínimo) dos últimos ~4 dias a favor da tendência longa. No máximo 2 posições por mercado.</li>
-</ul>
-<p><i>Porquê:</i> quando o iene está parado, estes mercados muitas vezes estão em tendência. É como ter mais de uma cana de pesca na água.</p>
-</div></details>
-<details><summary>3. Venda rápida — USDJPY</summary><div>
-<ul>
-<li><b>Quando entra:</b> depois de uma hora de queda muito forte no USDJPY (pelo menos 2× a oscilação normal), vende para aproveitar o pânico.</li>
-<li><b>Quanto arrisca:</b> 1%.</li>
-<li><b>Quando sai:</b></li>
-<ul>
-<li>Normalmente fecha no mesmo dia ou ao fim de poucas horas.</li>
-<li>Se estiver a ganhar bem, pode ficar até 5 dias.</li>
-</ul>
-</ul>
-<p><i>Analogia:</i> é o guarda-chuva. Na maior parte do tempo está fechado, mas quando cai uma chuvada forte abre-se.</p>
-</div></details>
-<details><summary>4. Londres — USDJPY durante o dia</summary><div>
-<ul>
-<li><b>Como funciona:</b></li>
-<ul>
-<li>Desenha uma "caixa" com o máximo e o mínimo da madrugada (antes de Londres abrir).</li>
-<li>Se o preço sair da caixa durante a manhã, entra nessa direção. Pode ser compra ou venda.</li>
-<li>O stop fica a meio da caixa.</li>
-</ul>
-<li><b>Quanto arrisca:</b> 0,5%.</li>
-<li><b>Quando sai:</b> fecha sempre ao fim do dia, por isso nunca dorme com posição aberta.</li>
-</ul>
-<p><b>Exemplo:</b> de madrugada o preço andou entre 150,20 e 150,60. Às 10h sobe para 150,62. O robô compra com stop em 150,40, e às 22h fecha, com ganho ou perda.</p>
-</div></details>
-<details><summary>5. Ouro do dia — ouro durante o dia</summary><div>
-<ul>
-<li><b>Como funciona:</b> toma como referência o preço do ouro às 2h da manhã (hora do servidor). Se durante a manhã o ouro se afastar o suficiente dessa referência, entra nessa direção. A distância é calculada a partir do movimento do dia anterior.</li>
-<li><b>Quanto arrisca:</b> 1%.</li>
-<li><b>Quando sai:</b> fecha sempre ao fim do dia.</li>
-</ul>
-<p><i>Porquê:</i> este módulo ganha e perde em dias diferentes do resto do robô. Funciona como um sócio com outro tipo de negócio: quando um tem um mau mês, o outro muitas vezes não tem.</p>
-</div></details>
-<h3>As travagens de segurança</h3>
-<details><summary>Travão de queda (desde a v4.48)</summary><div>
-<p>Se a conta cair mais de 10% desde o seu máximo, o robô começa a arriscar menos em cada negócio novo. Aos 30% de queda já só arrisca metade. Quando a conta recupera, volta ao normal.</p>
-<ul>
-<li><i>Analogia:</i> um condutor que, depois de umas derrapagens, abranda até a estrada secar.</li>
-<li><b>Exemplo:</b> numa conta que chegou a 20 000 € e desceu para 16 000 € (−20%), uma entrada do núcleo passa a arriscar cerca de 2,6% em vez de 3,5%.</li>
-<li>Na app, o campo <b>"multiplicador de risco"</b> mostra isto: 1,00 é normal e 0,50 é metade.</li>
-</ul>
-</div></details>
-<details><summary>Proteção nos dias do Banco do Japão e da Reserva Federal (NOVO na v4.50)</summary><div>
-<p>As decisões de juros do Banco do Japão (BoJ) e da Reserva Federal americana (Fed) são os momentos em que o dólar/iene pode dar saltos bruscos de um minuto para o outro.</p>
-<p><b>O que o robô faz:</b></p>
-<ul>
-<li><b>Antes e depois da decisão:</b> das 12 horas antes até 3 horas depois, as compras do núcleo que já estão a ganhar passam a ter o stop mais perto do preço (1,5× a oscilação média).</li>
-<li><b>O que não muda:</b> não fecha nada e continua a poder entrar.</li>
-<li><b>Datas:</b> já vêm dentro do robô (calendários oficiais até 2027).</li>
-</ul>
-<p><b>Analogia:</b> quando o piloto avisa "vamos atravessar uma zona de turbulência", ninguém sai do avião, mas toda a gente aperta o cinto. Passada a turbulência, desaperta-se.</p>
-<p><b>Exemplo:</b></p>
-<ul>
-<li>Uma compra está a ganhar 2 ienes e o stop está no preço de entrada. Na véspera da decisão do BoJ, o robô sobe o stop para ~0,3 ienes abaixo do preço atual.</li>
-<li>Se o BoJ surpreender e o iene disparar, a posição fecha quase com o lucro todo, em vez de devolver os 2 ienes.</li>
-<li>Se nada acontecer, a posição continua normalmente. Às vezes fecha um pouco mais cedo do que fecharia.</li>
-</ul>
-<p><b>Quanto custa e quanto protege (teste com dados reais de 2013 a 2026):</b></p>
-<ul>
-<li><b>Custo:</b> praticamente zero, porque o rendimento ficou igual.</li>
-<li><b>Proteção:</b> reduz a perda no pior caso de uma decisão surpresa de 8,3% para 7,0% da conta.</li>
-</ul>
-<p><b>O que esta proteção não faz:</b> se o preço saltar de uma vez por cima do stop (um "gap"), a ordem é executada ao preço seguinte, que pode ser bem pior. Nenhum stop elimina esse risco. A única forma seria arriscar menos, o que também reduziria o rendimento.</p>
-<p>Na app: <b>"Proteção BoJ/Fed: ativa agora"</b> ou <b>"Próxima decisão: BoJ, 18/12 às 06:00"</b> (hora do servidor).</p>
-</div></details>
-<h3>O que esperar (com honestidade)</h3>
-<ul>
-<li><b>Resultado do teste:</b> de novembro de 2013 a dezembro de 2026, com dados reais, rendeu em média cerca de 62% ao ano. <b>Resultados passados não garantem resultados futuros.</b></li>
-<li><b>Quedas temporárias:</b> a maior queda da conta no teste foi de cerca de 27%. Numa conta de 10 000 € que chegue a 20 000 €, é normal ver a conta voltar a ~15 000 € antes de subir outra vez.</li>
-<li><b>Meses negativos:</b> cerca de 4 em cada 10 meses são negativos. O pior mês do teste perdeu ~12%.</li>
-<li><b>Períodos sem novos máximos:</b> pode haver vários meses seguidos sem um novo máximo (no teste, até ~9 meses).</li>
-<li><b>Os anos variam muito:</b> de −4% (2017) a quase +300% (2022). O robô ganha muito quando há tendências fortes no dólar/iene e pouco quando o mercado anda de lado.</li>
-</ul>
-<p><i>Analogia final:</i> é uma maratona, não um sprint. Há quilómetros a subir, e o que conta é chegar ao fim sem parar de correr.</p>
+<section id="comofunciona" class="hidden"><h2>Como funciona</h2><div class="card guia" id="guia">
+<p class="empty">A carregar…</p>
 </div></section>
 <section id="sistema"><h2>Sistema</h2><div class="card"><dl id="sys"></dl></div>
 <div class="row"><button class="btn ghost" id="logout">Sair desta app</button></div><p class="note">Sair só apaga o código deste telemóvel. Não afeta o bot nem as outras pessoas.</p></section>
@@ -268,9 +162,9 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;font-size:1
 const $=id=>document.getElementById(id);
 const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k){try{return JSON.parse(localStorage.getItem('top1.'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('top1.'+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem('top1.'+k)}catch(e){}}};
-const APP_VERSION='1.3.10';
+const APP_VERSION='1.3.11';
 const APK=+((navigator.userAgent.match(/KuroshioAPK\/(\d+)/)||[])[1]||0);
-const CFG=window.KUROSHIO||{};let code=LS.get('code'), demo=false, isOwner=false, last=null, hist=[], histMin=null, dealsLog=null, range=7, timer=null, cur='EUR', serverNow=null;
+const CFG=window.KUROSHIO||{};let code=LS.get('code'), demo=false, isOwner=false, guiaHtml=null, last=null, hist=[], histMin=null, dealsLog=null, range=7, timer=null, cur='EUR', serverNow=null;
 const nf=(v,d=2)=>v==null||isNaN(v)?'—':Number(v).toLocaleString('pt-PT',{minimumFractionDigits:d,maximumFractionDigits:d});
 const money=v=>v==null?'—':nf(v)+' '+cur;
 const sign=v=>v==null?'—':(v>0?'+':'')+nf(v)+' '+cur;
@@ -294,7 +188,7 @@ async function load(){
       const d=await dashboard(code);
       serverNow=d.now?new Date(d.now).getTime()-Date.now():null;
       last=d.updated_at?{updated_at:d.updated_at,data:d.data}:null;
-      isOwner=d.owner===true;hist=d.history||[];histMin=d.hist_min||null;dealsLog=d.deals_log&&d.deals_log.length?d.deals_log:null;
+      isOwner=d.owner===true;guiaHtml=d.guide||null;hist=d.history||[];histMin=d.hist_min||null;dealsLog=d.deals_log&&d.deals_log.length?d.deals_log:null;
     }
     render();
   }catch(e){
@@ -357,7 +251,8 @@ function render(){
   $('alerts').innerHTML=al.map(x=>'<div class="card">'+esc(x)+'</div>').join('');
 
   // KPIs
-  $('comofunciona').classList.toggle('hidden',!(isOwner||demo));$('navComo').classList.toggle('hidden',!(isOwner||demo));
+  const gOk=!!guiaHtml;if(gOk&&$('guia').dataset.v!==String(guiaHtml.length)){$('guia').innerHTML=guiaHtml;$('guia').dataset.v=guiaHtml.length}
+  $('comofunciona').classList.toggle('hidden',!gOk);$('navComo').classList.toggle('hidden',!gOk);if(0)$('navComo').classList.toggle('hidden',!(isOwner||demo));
   function evtCards(st){const o=[];if(!st)return o;
     if(st.risk_mult!=null)o.push(['Travão de queda',st.risk_mult<1?'Risco reduzido':'Risco normal','multiplicador '+nf(st.risk_mult,2)]);
     if(st.evt!=null)o.push(['Proteção BoJ/Fed',!st.evt?'desligada':st.evt_active?'ATIVA agora':'à espera',st.evt&&st.evt_next?'próxima: '+st.evt_next+(st.evt_next_time?', '+lt(st.evt_next_time,'dmhm'):''):'']);
