@@ -21,7 +21,9 @@
   "free_margin": 13281.3,
   "margin_level": 550.2,
   "peak": 16410.0,
-  "dd": 1.09, "min": 15120.4, "min_time": "2026.12.08 14:32:10"
+  "dd": 1.09,
+  "min": 15120.4,
+  "min_time": "2026.12.08 14:32:10"
  },
  "risk": {
   "open_risk": 420.5,
@@ -273,7 +275,8 @@
    "swap": 12.4,
    "r": 1.42,
    "at_sl": -250.3,
-   "comment": "G200K BUY"
+   "comment": "G200K BUY",
+   "module": "Núcleo"
   },
   {
    "ticket": 1002,
@@ -288,10 +291,25 @@
    "swap": 2.41,
    "r": 0.22,
    "at_sl": -96.1,
-   "comment": "G200K SELL"
+   "comment": "G200K SELL",
+   "module": "Núcleo"
   }
  ],
  "deals": [
+  {
+   "time": "2026.12.09 21:44:40",
+   "sym": "GOLD",
+   "side": "venda",
+   "volume": 0.02,
+   "price": 3828.43,
+   "net": -149.8,
+   "swap": 0.0,
+   "reason": "stop",
+   "entry": 3746.96,
+   "pos": 1765,
+   "magic": 26112860,
+   "module": "Ouro dia"
+  },
   {
    "time": "2026.11.25 20:10:40",
    "sym": "GOLD",
@@ -300,7 +318,10 @@
    "price": 3552.75,
    "net": -112.88,
    "swap": 0.0,
-   "reason": "stop", "entry": 3540.10, "pos": 2001
+   "reason": "stop",
+   "entry": 3540.1,
+   "pos": 2001,
+   "module": "Núcleo"
   },
   {
    "time": "2026.11.23 02:14:40",
@@ -310,7 +331,8 @@
    "price": 3619.08,
    "net": 850.14,
    "swap": 5.37,
-   "reason": "stop"
+   "reason": "stop",
+   "module": "Núcleo"
   },
   {
    "time": "2026.11.23 02:14:40",
@@ -320,7 +342,8 @@
    "price": 3619.08,
    "net": 1347.55,
    "swap": 9.51,
-   "reason": "stop"
+   "reason": "stop",
+   "module": "Núcleo"
   },
   {
    "time": "2026.11.20 01:55:40",
@@ -330,7 +353,8 @@
    "price": 159.38,
    "net": -341.12,
    "swap": 7.99,
-   "reason": "stop"
+   "reason": "stop",
+   "module": "Núcleo"
   },
   {
    "time": "2026.11.02 15:31:40",
@@ -340,7 +364,8 @@
    "price": 3952.21,
    "net": 81.98,
    "swap": 0.59,
-   "reason": "stop"
+   "reason": "stop",
+   "module": "Núcleo"
   },
   {
    "time": "2026.11.02 14:43:40",
@@ -350,7 +375,8 @@
    "price": 3946.26,
    "net": -111.41,
    "swap": 0.39,
-   "reason": "stop"
+   "reason": "stop",
+   "module": "Núcleo"
   },
   {
    "time": "2026.10.27 16:00:00",
@@ -360,7 +386,8 @@
    "price": 4052.65,
    "net": 19.67,
    "swap": 1.75,
-   "reason": "bot"
+   "reason": "bot",
+   "module": "Núcleo"
   },
   {
    "time": "2026.10.15 02:45:40",
@@ -370,7 +397,8 @@
    "price": 4146.36,
    "net": -128.66,
    "swap": 1.76,
-   "reason": "stop"
+   "reason": "stop",
+   "module": "Núcleo"
   },
   {
    "time": "2026.10.08 03:01:40",
@@ -380,7 +408,8 @@
    "price": 4128.83,
    "net": -109.32,
    "swap": 1.76,
-   "reason": "stop"
+   "reason": "stop",
+   "module": "Núcleo"
   },
   {
    "time": "2026.10.07 15:39:20",
@@ -390,7 +419,8 @@
    "price": 30907.67,
    "net": -20.24,
    "swap": -20.96,
-   "reason": "stop"
+   "reason": "stop",
+   "module": "Núcleo"
   },
   {
    "time": "2026.10.07 11:17:40",
@@ -400,7 +430,8 @@
    "price": 31124.64,
    "net": -222.05,
    "swap": -7.4,
-   "reason": "stop"
+   "reason": "stop",
+   "module": "Núcleo"
   },
   {
    "time": "2026.10.01 15:49:40",
@@ -410,7 +441,8 @@
    "price": 30435.22,
    "net": -198.49,
    "swap": 0.0,
-   "reason": "stop"
+   "reason": "stop",
+   "module": "Núcleo"
   },
   {
    "time": "2026.09.29 22:33:40",
@@ -420,7 +452,8 @@
    "price": 4178.18,
    "net": 3.23,
    "swap": 0.58,
-   "reason": "stop"
+   "reason": "stop",
+   "module": "Núcleo"
   },
   {
    "time": "2026.09.25 12:13:40",
@@ -430,7 +463,8 @@
    "price": 4305.45,
    "net": -115.85,
    "swap": 0.58,
-   "reason": "stop"
+   "reason": "stop",
+   "module": "Núcleo"
   },
   {
    "time": "2026.09.23 15:46:40",
@@ -440,7 +474,8 @@
    "price": 30587.58,
    "net": 634.0,
    "swap": -10.18,
-   "reason": "stop"
+   "reason": "stop",
+   "module": "Núcleo"
   },
   {
    "time": "2026.09.23 15:46:40",
@@ -450,7 +485,8 @@
    "price": 30587.58,
    "net": 1105.57,
    "swap": -29.91,
-   "reason": "stop"
+   "reason": "stop",
+   "module": "Núcleo"
   },
   {
    "time": "2026.09.04 14:46:40",
@@ -460,7 +496,8 @@
    "price": 29466.19,
    "net": -193.14,
    "swap": 0.0,
-   "reason": "stop"
+   "reason": "stop",
+   "module": "Núcleo"
   },
   {
    "time": "2026.09.02 07:15:40",
@@ -470,7 +507,8 @@
    "price": 159.957,
    "net": 19.62,
    "swap": 8.33,
-   "reason": "stop"
+   "reason": "stop",
+   "module": "Núcleo"
   },
   {
    "time": "2026.09.02 06:47:40",
@@ -480,7 +518,8 @@
    "price": 160.057,
    "net": -11.94,
    "swap": 0.0,
-   "reason": "stop"
+   "reason": "stop",
+   "module": "Núcleo"
   },
   {
    "time": "2026.08.28 17:56:40",
@@ -490,7 +529,8 @@
    "price": 29515.36,
    "net": -180.82,
    "swap": 0.0,
-   "reason": "stop"
+   "reason": "stop",
+   "module": "Núcleo"
   },
   {
    "time": "2026.08.25 15:25:40",
@@ -500,7 +540,8 @@
    "price": 4610.01,
    "net": 93.85,
    "swap": -2.18,
-   "reason": "stop"
+   "reason": "stop",
+   "module": "Núcleo"
   },
   {
    "time": "2026.08.25 15:25:40",
@@ -510,7 +551,8 @@
    "price": 4610.01,
    "net": 286.73,
    "swap": -6.54,
-   "reason": "stop"
+   "reason": "stop",
+   "module": "Núcleo"
   },
   {
    "time": "2026.08.18 04:00:20",
@@ -520,7 +562,8 @@
    "price": 29938.79,
    "net": -83.06,
    "swap": -14.86,
-   "reason": "bot"
+   "reason": "bot",
+   "module": "Núcleo"
   },
   {
    "time": "2026.08.14 14:08:40",
@@ -530,7 +573,8 @@
    "price": 158.947,
    "net": -453.55,
    "swap": 25.62,
-   "reason": "stop"
+   "reason": "stop",
+   "module": "Núcleo"
   },
   {
    "time": "2026.08.13 07:59:40",
@@ -540,7 +584,8 @@
    "price": 4382.14,
    "net": -99.0,
    "swap": -3.31,
-   "reason": "stop"
+   "reason": "stop",
+   "module": "Núcleo"
   },
   {
    "time": "2026.08.12 11:23:40",
@@ -550,7 +595,8 @@
    "price": 159.0,
    "net": -429.56,
    "swap": 8.9,
-   "reason": "stop"
+   "reason": "stop",
+   "module": "Núcleo"
   },
   {
    "time": "2026.08.11 07:31:40",
@@ -560,7 +606,8 @@
    "price": 4379.81,
    "net": 0.95,
    "swap": -1.65,
-   "reason": "stop"
+   "reason": "stop",
+   "module": "Núcleo"
   },
   {
    "time": "2026.08.06 03:25:40",
@@ -570,7 +617,8 @@
    "price": 29365.1,
    "net": -5.35,
    "swap": -5.87,
-   "reason": "stop"
+   "reason": "stop",
+   "module": "Núcleo"
   },
   {
    "time": "2026.08.05 17:18:40",
@@ -580,7 +628,8 @@
    "price": 29666.99,
    "net": 487.17,
    "swap": -5.81,
-   "reason": "stop"
+   "reason": "stop",
+   "module": "Núcleo"
   },
   {
    "time": "2026.07.29 19:13:40",
@@ -590,7 +639,8 @@
    "price": 4045.99,
    "net": -136.87,
    "swap": 0.0,
-   "reason": "stop"
+   "reason": "stop",
+   "module": "Núcleo"
   }
  ],
  "notes": [
@@ -764,6 +814,17 @@
   "sat2_risk": 1.0,
   "stop_atr": 2.5,
   "trail_atr": 3.5,
-  "exit_bars": 48
+  "exit_bars": 48,
+  "london": true,
+  "lon_magic": 26112830,
+  "lon_risk": 0.5,
+  "gold": true,
+  "gold_symbol": "GOLD",
+  "gold_magic": 26112860,
+  "gold_risk": 1.0,
+  "dd_start": 10.0,
+  "dd_full": 30.0,
+  "dd_min_mult": 0.5,
+  "risk_mult": 1.0
  }
 }
