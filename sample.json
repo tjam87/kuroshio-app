@@ -825,6 +825,17 @@
   "dd_start": 10.0,
   "dd_full": 30.0,
   "dd_min_mult": 0.5,
-  "risk_mult": 1.0
+  "risk_mult": 1.0,
+  "evt": true,
+  "evt_boj": true,
+  "evt_fed": true,
+  "evt_before_h": 12,
+  "evt_after_h": 3,
+  "evt_block": false,
+  "evt_trail_atr": 1.5,
+  "gap_risk_pct": 0,
+  "evt_active": false,
+  "evt_next": "BoJ",
+  "evt_next_time": "2026.12.18 06:00:00"
  }
 }
