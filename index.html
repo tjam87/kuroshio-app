@@ -164,7 +164,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;font-size:1
 const $=id=>document.getElementById(id);
 const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k){try{return JSON.parse(localStorage.getItem('top1.'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('top1.'+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem('top1.'+k)}catch(e){}}};
-const APP_VERSION='1.3.14';
+const APP_VERSION='1.3.15';
 const APK=+((navigator.userAgent.match(/KuroshioAPK\/(\d+)/)||[])[1]||0);
 const CFG=window.KUROSHIO||{};let code=LS.get('code'), demo=false, isOwner=false, guiaHtml=null, last=null, hist=[], histMin=null, dealsLog=null, range=7, timer=null, cur='EUR', serverNow=null;
 const nf=(v,d=2)=>v==null||isNaN(v)?'—':Number(v).toLocaleString('pt-PT',{minimumFractionDigits:d,maximumFractionDigits:d});
@@ -280,6 +280,15 @@ function render(){
       case 'Rompimento':return buy?'(fecho acima do máximo)':'(fecho abaixo do mínimo)';
     }return ''};
   const st={posicao:'Em posição',pronto:'Quase a entrar',espera:'À espera',fechado:'Mercado fechado',erro:'Sem dados'};
+  const modOf=x=>{if(x.module)return x.module;const c=String(x.comment||'');return /OuroDia/i.test(c)?'Ouro dia':/Londres/i.test(c)?'Londres':/VendaRapida/i.test(c)?'Venda rápida':/Sat UsaTec/i.test(c)?'Satélite UsaTec':/Sat GOLD/i.test(c)?'Satélite GOLD':/Nucleo/i.test(c)?'Núcleo':null};
+  const modCards=()=>{const ss=d.settings||{},lg=d.legs||[],pos=d.positions||[];
+    const ms=[];if(ss.london!=null)ms.push({n:'Londres',sym:ss.lon_symbol||'USDJPY',on:!!ss.london,risk:ss.lon_risk,magic:ss.lon_magic});
+    if(ss.gold!=null)ms.push({n:'Ouro dia',sym:ss.gold_symbol||'GOLD',on:!!ss.gold,risk:ss.gold_risk,magic:ss.gold_magic});
+    return ms.map(m=>{const ps=pos.filter(x=>modOf(x)===m.n),base=lg.find(l=>l.sym===m.sym)||{};
+      const tot=ps.reduce((a,x)=>a+(x.profit||0)+(x.swap||0),0),side=ps.length?ps[0].side:null;
+      const pill=!m.on?['fechado','Desligado']:ps.length?['posicao',side==='venda'?'Em venda':'Em compra']:['espera','À espera'];
+      const txt=!m.on?'Módulo desligado nas definições do bot.':ps.length?'Em posição: '+ps.map(x=>x.side+' '+nf(x.volume)+' lotes, entrada '+x.open+', stop '+(x.sl==null?'sem stop':x.sl)).join(' | ')+' · resultado '+sign(tot):'Sem posição aberta. O bot ainda não envia as condições de entrada deste módulo.';
+      return '<div class="card leg'+(ps.length?(tot<0?' res-perda':' res-ganho'):'')+'"><h3>'+esc(m.n)+' <span class="pill '+pill[0]+'">'+esc(pill[1])+'</span><span class="pill">'+esc(m.sym)+'</span></h3><p>'+esc(txt)+'</p><dl class="mg">'+[['Preço',base.bid==null?'—':base.bid],['Opera',m.on?'sim':'não'],['Risco',m.risk==null?'—':nf(m.risk,1)+'%','por entrada'],['Posições',String(ps.length)],['Magic',m.magic==null?'—':String(m.magic)]].map(x=>'<div><dt>'+esc(x[0])+'</dt><dd>'+esc(x[1])+(x[2]?'<small>'+esc(x[2])+'</small>':'')+'</dd></div>').join('')+'</dl></div>'}).join('')};
   $('legs').innerHTML=(d.legs||[]).map(l=>{
     const spAlto=l.spread!=null&&l.spread_limit!=null&&+l.spread>+l.spread_limit;
     const fl=(a0,lab)=>{const arr=a0&&a0.length&&l.spread!=null&&l.spread_limit!=null?a0.concat([{n:'Spread',ok:!spAlto,v:nf(l.spread,1)+' '+(l.spread_unit||'')+' (máximo '+nf(l.spread_limit,1)+')'}]):a0;return arr&&arr.length?'<div class="cond"><p class="ch">Condições de '+lab+' · '+arr.filter(f=>f.ok).length+'/'+arr.length+' cumpridas</p><ul class="flt">'+arr.map(f=>'<li class="'+(f.ok?'ok':'no')+'"><i class="'+(f.ok?'ok':'no')+'">'+(f.ok?'&#10003;':'&#10007;')+'</i><span>'+esc(f.n)+'<small>'+esc(f.v)+(rule(f.n,lab==='compra',f.v)?' <em>'+esc(rule(f.n,lab==='compra',f.v))+'</em>':'')+'</small></span></li>').join('')+'</ul></div>':''};
@@ -287,11 +296,10 @@ function render(){
     return '<div class="card leg'+(l.state==='posicao'?(+l.profit<0?' res-perda':' res-ganho'):'')+'"><h3>'+esc(l.sym)+' <span class="pill '+esc(l.state)+'">'+esc(l.state==='posicao'?(l.side==='venda'?'Em venda':l.side==='compra'?'Em compra':st.posicao):l.state==='pronto'?(/Pronto para comprar/.test(l.status||'')&&/Pronto para vender/.test(l.status||'')?'Quase a entrar':/Pronto para vender/.test(l.status||'')?'Quase a vender':/Pronto para comprar/.test(l.status||'')?'Quase a comprar':st.pronto):(st[l.state]||l.state))+'</span><span class="pill">'+esc(l.role)+'</span></h3>'+
       '<p>'+esc(l.status)+'</p>'+
       (l.ready?'<dl class="mg">'+[['Preço',l.bid==null?'—':l.bid],...((l.filters_buy&&l.filters_buy.length)||(l.filters_sell&&l.filters_sell.length)?[]:[['Spread',nf(l.spread,1)+' '+(l.spread_unit||''),'máx. '+nf(l.spread_limit,1)]]),['ATR',nf(l.atr,1)],['Opera',dir],['Risco',nf(l.risk_pct,1)+'%','por entrada'],['Próxima análise',l.state==='fechado'?'na reabertura':(l.next_check?lt(l.next_check,'hm'):'—')]].map(x=>'<div'+(x[0]==='Spread'&&l.spread_limit!=null?' class="'+(spAlto?'alto':'sok')+'"':'')+'><dt>'+esc(x[0])+'</dt><dd>'+esc(x[1])+(x[2]?'<small>'+esc(x[2])+'</small>':'')+'</dd></div>').join('')+'</dl>':'')+
-      fl(l.filters_buy,'compra')+fl(l.filters_sell,'venda')+'</div>'}).join('')||'<p class="empty">Sem mercados.</p>';
+      fl(l.filters_buy,'compra')+fl(l.filters_sell,'venda')+'</div>'}).join('')+modCards()||'<p class="empty">Sem mercados.</p>';
 
   // Posições
   const ps=d.positions||[];
-  const modOf=x=>{if(x.module)return x.module;const c=String(x.comment||'');return /OuroDia/i.test(c)?'Ouro dia':/Londres/i.test(c)?'Londres':/VendaRapida/i.test(c)?'Venda rápida':/Sat UsaTec/i.test(c)?'Satélite UsaTec':/Sat GOLD/i.test(c)?'Satélite GOLD':/Nucleo/i.test(c)?'Núcleo':null};
   $('positions').innerHTML=ps.length?ps.map(x=>{const res=(x.profit||0)+(x.swap||0);return '<div class="pos"><div class="ph"><b>'+esc(x.sym)+' · '+esc(x.side)+' '+esc(nf(x.volume))+' lotes</b>'+(modOf(x)?' <span class="mod">'+esc(modOf(x))+'</span>':'')+'<b class="'+cls(res)+'">'+esc(sign(res))+'</b></div><div class="meta"><span>Entrada '+esc(x.open)+' → '+esc(x.price)+'</span><span>Stop '+esc((x.sl==null?'sem stop':x.sl))+'</span><span>'+esc(x.r==null?'R —':nf(x.r)+' R')+'</span><span>Se o stop bater: <span class="'+cls(x.at_sl)+'">'+esc(x.at_sl==null?'—':sign(x.at_sl))+'</span></span><span>Swap '+esc(sign(x.swap))+'</span><span>Aberta '+esc(lt(x.time,'dmhm'))+'</span></div></div>'}).join(''):'<p class="empty">Sem posições abertas.</p>';
 
   // Negócios

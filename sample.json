@@ -293,6 +293,21 @@
    "at_sl": -96.1,
    "comment": "G200K SELL",
    "module": "Núcleo"
+  },
+  {
+   "sym": "GOLD",
+   "side": "venda",
+   "volume": 0.01,
+   "open": 3662.1,
+   "time": "2026.11.27 14:00:00",
+   "price": 3653.84,
+   "sl": 3700.2,
+   "profit": 9.18,
+   "swap": 2.41,
+   "r": 0.22,
+   "at_sl": -96.1,
+   "comment": "OuroDia",
+   "module": "Ouro dia"
   }
  ],
  "deals": [
