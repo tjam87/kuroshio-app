@@ -1,6 +1,6 @@
 {
-  "web": "1.3.17",
-  "web_notes": "Bot v4.55: resultado e custos por módulo, estado de hoje do Londres e do Gold Intradiário, perda num salto de 4 ienes.",
+  "web": "1.3.18",
+  "web_notes": "Mercados em linhas horizontais; Londres e Gold Intradiário com condições de entrada em mini cartões.",
   "apk": 1,
   "apk_name": "1.0",
   "apk_url": "https://tjam87.github.io/kuroshio-app/kuroshio.apk",
