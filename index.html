@@ -62,6 +62,7 @@ th,td{text-align:right;padding:8px 6px;border-bottom:1px solid var(--line);white
 th{color:var(--mut);font-weight:600;font-size:12px}th:first-child,td:first-child{text-align:left}
 .scroll{overflow-x:auto}
 .mg .rc.ok{border:1px solid var(--good)}.mg .rc.at{border:1px solid #e5b450}.mg .rc.mau{border:1px solid var(--bad)}.mt{width:100%;border-collapse:collapse;font-size:14px}.mt th{text-align:left;font-weight:500;color:var(--mut);font-size:12px;padding:4px 6px}.mt td{padding:7px 6px;border-top:1px solid var(--line);vertical-align:top}.mt small{display:block;color:var(--mut);font-size:11px}.rt{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid}.rt.ok{color:var(--good);border-color:var(--good)}.rt.at{color:#e5b450;border-color:#e5b450}.rt.mau{color:var(--bad);border-color:var(--bad)}
+#dica{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(440px,calc(100% - 24px));background:var(--card);border:1px solid var(--sky);border-radius:14px;padding:12px 14px;z-index:60;box-shadow:0 10px 30px rgba(0,0,0,.45)}#dica b{color:var(--sky)}#dica p{margin:4px 0 0;font-size:14px}.kpi,.mg>div,.flt li{cursor:help}
 .pnl{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
 .fig{position:relative;height:240px}.fig>svg{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%}
 .seg{display:flex;gap:6px;margin-bottom:8px}.seg button{min-height:36px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 12px}.seg button[aria-pressed=true]{background:var(--sky);color:#0b1726;border-color:var(--sky)}
@@ -165,7 +166,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;font-size:1
 const $=id=>document.getElementById(id);
 const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k){try{return JSON.parse(localStorage.getItem('top1.'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('top1.'+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem('top1.'+k)}catch(e){}}};
-const APP_VERSION='1.3.18';
+const APP_VERSION='1.3.19';
 const APK=+((navigator.userAgent.match(/KuroshioAPK\/(\d+)/)||[])[1]||0);
 const CFG=window.KUROSHIO||{};let code=LS.get('code'), demo=false, isOwner=false, guiaHtml=null, last=null, hist=[], histMin=null, dealsLog=null, range=7, timer=null, cur='EUR', serverNow=null;
 const nf=(v,d=2)=>v==null||isNaN(v)?'—':Number(v).toLocaleString('pt-PT',{minimumFractionDigits:d,maximumFractionDigits:d});
@@ -381,5 +382,60 @@ checkUpdate();
 if(location.hash==='#exemplo')start(true);
 else if(code)start(false);else show('login');
 }
+</script>
+
+<div id="dica" hidden><b id="dicaT"></b><p id="dicaP"></p></div>
+<script>
+(function(){
+const H={
+'Saldo':'Dinheiro da conta sem contar as posições abertas.',
+'Capital':'Saldo mais o resultado das posições abertas. É o que a conta vale agora.',
+'Lucro aberto':'Ganho ou perda das posições ainda abertas. Só passa ao saldo quando fecham.',
+'Margem usada':'Dinheiro que a corretora reserva para manter as posições abertas.',
+'Margem livre':'Capital que sobra para abrir novas posições.',
+'Nível de margem':'Capital a dividir pela margem usada. Abaixo de 100% a corretora pode começar a fechar posições.',
+'Queda desde o máximo':'Quanto o capital desceu desde o valor mais alto já atingido.',
+'Máximo do capital':'O valor mais alto que o capital já atingiu.',
+'Mínimo do capital':'O valor mais baixo que o capital já atingiu.',
+'Travão de queda':'Quando a conta cai muito desde o máximo, o bot reduz o risco de cada entrada até recuperar.',
+'Proteção BoJ/Fed':'Perto das decisões dos bancos centrais do Japão e dos EUA, o bot aproxima o stop das posições no USDJPY para limitar sustos.',
+'Risco aberto':'Quanto se perderia, em % do capital, se todos os stops batessem agora.',
+'Salto de 4 ienes no USDJPY':'Simulação: perda se o USDJPY caísse 4 ienes de repente. O valor grande é com stops saltados (gap); o pequeno é com stops respeitados.',
+'Hoje':'Resultado dos negócios fechados hoje.','Semana':'Resultado dos negócios fechados esta semana.','Mês':'Resultado dos negócios fechados este mês.','Ano':'Resultado dos negócios fechados este ano.',
+'Preço':'Último preço do mercado recebido do bot.',
+'Spread':'Diferença entre o preço de compra e de venda. Se estiver acima do máximo, o bot não entra.',
+'ATR':'Movimento médio de uma vela H1. Serve para medir a agitação do mercado e calcular stops.',
+'ATR D1':'Movimento médio de um dia. Serve para validar o tamanho da caixa do Londres.',
+'Opera':'Em que direção este módulo pode entrar: compra, venda ou ambas.',
+'Risco':'Quanto do capital se arrisca em cada entrada, se o stop bater.',
+'Próxima análise':'Hora a que o bot volta a verificar as condições (no fecho da próxima vela).',
+'Stop':'Preço onde a posição é fechada com perda para limitar o prejuízo.',
+'Distância do stop':'Distância entre a entrada e o stop, calculada a partir do movimento do dia anterior.',
+'Movimento de ontem':'Diferença entre o máximo e o mínimo de ontem. Define os níveis de entrada e o stop.',
+'Âncora':'Preço do ouro à hora de referência. Os níveis de compra e venda são medidos a partir daqui.',
+'Custos 30 dias':'Spread e deslizamento reais dos últimos 30 dias comparados com os do backtest. Verde até 1,5×, amarelo até 2,5×, vermelho acima.',
+'Magic':'Número que identifica as ordens deste módulo na conta.',
+'Horário':'O bot só abre posições dentro deste horário.',
+'Médias H1':'A média rápida (EMA50) tem de estar do lado certo da lenta (EMA200): acima para comprar, abaixo para vender.',
+'Tendência diária':'O fecho diário tem de estar do lado certo da EMA200 diária: só se compra a favor da tendência longa.',
+'Rompimento':'O preço tem de fechar para lá do nível de entrada (máximo, mínimo ou caixa). É o gatilho final.',
+'Força da tendência H1':'O ADX mede se há tendência forte. Abaixo do mínimo o mercado está sem direção.',
+'Força diária':'Mede se a tendência diária tem força suficiente.',
+'Volatilidade H1':'O mercado tem de mexer o suficiente para valer a pena, mas sem excessos.',
+'Momento semanal':'A semana tem de estar a andar na direção da entrada.',
+'Caixa completa':'O Londres usa a faixa de preço entre as 2h e as 10h. Só entra depois de essa caixa fechar.',
+'Tamanho da caixa':'A caixa não pode ser nem pequena nem grande demais face ao movimento diário.',
+'Ainda não negociou hoje':'O Londres faz no máximo uma entrada por dia.',
+'Ainda sem compra hoje':'O Gold Intradiário faz no máximo uma compra por dia.',
+'Ainda sem venda hoje':'O Gold Intradiário faz no máximo uma venda por dia.'
+};
+const key=t=>{t=(t||'').trim();if(H[t])return t;const k=Object.keys(H).sort((a,b)=>b.length-a.length).find(k=>t.indexOf(k)===0);return k};
+const box=document.getElementById('dica');let tm;
+document.addEventListener('click',e=>{if(box.contains(e.target)){box.hidden=true;return}
+  const c=e.target.closest('.kpi,.mg>div,.flt li');if(!c){box.hidden=true;return}
+  const lab=c.matches('.kpi')?(c.querySelector('span')||{}).textContent:c.matches('.flt li')?(c.querySelector('span')||{}).firstChild&&c.querySelector('span').firstChild.textContent:(c.querySelector('dt')||{}).textContent;
+  let k=key(lab);if(!k&&/^(Hoje|Semana|Mês|Ano)/.test(lab||''))k=lab.split(' ')[0];if(!k)return;
+  document.getElementById('dicaT').textContent=k;document.getElementById('dicaP').textContent=H[k];box.hidden=false;clearTimeout(tm);tm=setTimeout(()=>box.hidden=true,9000)});
+})();
 </script>
 </body></html>

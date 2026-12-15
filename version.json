@@ -1,6 +1,6 @@
 {
-  "web": "1.3.18",
-  "web_notes": "Mercados em linhas horizontais; Londres e Gold Intradiário com condições de entrada em mini cartões.",
+  "web": "1.3.19",
+  "web_notes": "Toca num cartão para ver uma breve explicação.",
   "apk": 1,
   "apk_name": "1.0",
   "apk_url": "https://tjam87.github.io/kuroshio-app/kuroshio.apk",
