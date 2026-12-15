@@ -32,7 +32,12 @@
   "min_free_margin_pct": 55.0,
   "bot_positions": 2,
   "other_positions": 0,
-  "bot_profit": 386.73
+  "bot_profit": 386.73,
+  "yen_gap": 4.0,
+  "yen_gap_loss": 1234.5,
+  "yen_gap_loss_pct": 3.1,
+  "yen_gap_loss_stops": 800.0,
+  "yen_gap_loss_stops_pct": 2.0
  },
  "terminal": {
   "connected": true,
@@ -852,5 +857,153 @@
   "evt_active": false,
   "evt_next": "BoJ",
   "evt_next_time": "2026.12.18 06:00:00"
+ },
+ "costs": {
+  "days": 30,
+  "modules": [
+   {
+    "module": "Núcleo",
+    "orders": 0,
+    "spread_avg": null,
+    "slip_avg": null,
+    "spread_test": 0.7,
+    "ratio": null,
+    "spread_eur": 0.0,
+    "slip_eur": 0.0,
+    "total_eur": 0.0
+   },
+   {
+    "module": "Venda rápida",
+    "orders": 10,
+    "spread_avg": 0.5,
+    "slip_avg": 0.0,
+    "spread_test": 0.7,
+    "ratio": 0.71,
+    "spread_eur": 1264.84,
+    "slip_eur": 0.0,
+    "total_eur": 1264.84
+   },
+   {
+    "module": "Londres",
+    "orders": 12,
+    "spread_avg": 0.509,
+    "slip_avg": 0.0,
+    "spread_test": 0.7,
+    "ratio": 0.73,
+    "spread_eur": 1566.21,
+    "slip_eur": 0.0,
+    "total_eur": 1566.21
+   },
+   {
+    "module": "Satélite UsaTec",
+    "orders": 10,
+    "spread_avg": 1.174,
+    "slip_avg": -0.154,
+    "spread_test": 0.84,
+    "ratio": 3.2,
+    "spread_eur": 1035.56,
+    "slip_eur": -274.1,
+    "total_eur": 761.46
+   },
+   {
+    "module": "Satélite GOLD",
+    "orders": 7,
+    "spread_avg": 0.303,
+    "slip_avg": 0.0,
+    "spread_test": 0.36,
+    "ratio": 0.84,
+    "spread_eur": 1879.16,
+    "slip_eur": 0.0,
+    "total_eur": 1879.16
+   },
+   {
+    "module": "Ouro dia",
+    "orders": 34,
+    "spread_avg": 0.307,
+    "slip_avg": 0.0,
+    "spread_test": 0.36,
+    "ratio": 2.1,
+    "spread_eur": 10623.61,
+    "slip_eur": 0.0,
+    "total_eur": 10623.61
+   }
+  ]
+ },
+ "pnl_modules": [
+  {
+   "module": "Núcleo",
+   "month_net": 0.0,
+   "month_trades": 0,
+   "year_net": -163518.46,
+   "year_trades": 42,
+   "year_wins": 15
+  },
+  {
+   "module": "Venda rápida",
+   "month_net": -24411.8,
+   "month_trades": 3,
+   "year_net": 163363.63,
+   "year_trades": 35,
+   "year_wins": 15
+  },
+  {
+   "module": "Londres",
+   "month_net": -2786.2,
+   "month_trades": 2,
+   "year_net": 31596.29,
+   "year_trades": 57,
+   "year_wins": 24
+  },
+  {
+   "module": "Satélite UsaTec",
+   "month_net": -86671.17,
+   "month_trades": 3,
+   "year_net": 507458.52,
+   "year_trades": 34,
+   "year_wins": 11
+  },
+  {
+   "module": "Satélite GOLD",
+   "month_net": -70564.72,
+   "month_trades": 1,
+   "year_net": 12116.34,
+   "year_trades": 26,
+   "year_wins": 12
+  },
+  {
+   "module": "Ouro dia",
+   "month_net": -79656.82,
+   "month_trades": 8,
+   "year_net": 998909.4,
+   "year_trades": 154,
+   "year_wins": 88
+  }
+ ],
+ "london_state": {
+  "box_high": 158.514,
+  "box_low": 158.106,
+  "box_complete": true,
+  "box_ok": true,
+  "entry": 158.53,
+  "stop": 158.31,
+  "atr_d1": 0.815,
+  "traded_today": false,
+  "position": false,
+  "box_hours": "2h-10h",
+  "entry_until": 14,
+  "status": "A janela de entrada terminou sem rompimento."
+ },
+ "gold_state": {
+  "anchor": 4155.04,
+  "prev_range": 53.71,
+  "buy_level": 4171.15,
+  "sell_level": 4138.93,
+  "stop_dist": 53.19,
+  "buys_today": 0,
+  "sells_today": 0,
+  "position": "",
+  "anchor_hour": 2,
+  "entry_until": 12,
+  "status": "À espera (até às 12h): compra se uma vela M5 fechar acima de 4171.15; vende se fechar abaixo de 4138.93."
  }
 }

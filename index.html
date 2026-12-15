@@ -61,6 +61,7 @@ table{border-collapse:collapse;width:100%;font-size:14px}
 th,td{text-align:right;padding:8px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
 th{color:var(--mut);font-weight:600;font-size:12px}th:first-child,td:first-child{text-align:left}
 .scroll{overflow-x:auto}
+.mg .rc.ok{border:1px solid var(--good)}.mg .rc.at{border:1px solid #e5b450}.mg .rc.mau{border:1px solid var(--bad)}.mt{width:100%;border-collapse:collapse;font-size:14px}.mt th{text-align:left;font-weight:500;color:var(--mut);font-size:12px;padding:4px 6px}.mt td{padding:7px 6px;border-top:1px solid var(--line);vertical-align:top}.mt small{display:block;color:var(--mut);font-size:11px}.rt{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid}.rt.ok{color:var(--good);border-color:var(--good)}.rt.at{color:#e5b450;border-color:#e5b450}.rt.mau{color:var(--bad);border-color:var(--bad)}
 .pnl{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
 .fig{position:relative;height:240px}.fig>svg{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%}
 .seg{display:flex;gap:6px;margin-bottom:8px}.seg button{min-height:36px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 12px}.seg button[aria-pressed=true]{background:var(--sky);color:#0b1726;border-color:var(--sky)}
@@ -142,7 +143,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;font-size:1
 <main>
 <div class="alerts" id="alerts"></div>
 <section id="conta"><h2>Conta</h2><div class="grid" id="kpis"></div>
-<h2 style="margin-top:16px">Resultado fechado</h2><div class="pnl" id="pnl"></div></section>
+<h2 style="margin-top:16px">Resultado fechado</h2><div class="pnl" id="pnl"></div><div id="modsWrap" hidden><h2 style="margin-top:16px">Por módulo</h2><div class="card" id="mods"></div></div></section>
 <section id="mercados"><h2>Mercados</h2><div class="legs" id="legs"></div></section>
 <section id="posicoes"><h2>Posições abertas</h2><div class="card" id="positions"></div></section>
 <section id="grafico"><h2>Capital</h2><div class="card">
@@ -164,7 +165,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;font-size:1
 const $=id=>document.getElementById(id);
 const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k){try{return JSON.parse(localStorage.getItem('top1.'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('top1.'+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem('top1.'+k)}catch(e){}}};
-const APP_VERSION='1.3.16';
+const APP_VERSION='1.3.17';
 const APK=+((navigator.userAgent.match(/KuroshioAPK\/(\d+)/)||[])[1]||0);
 const CFG=window.KUROSHIO||{};let code=LS.get('code'), demo=false, isOwner=false, guiaHtml=null, last=null, hist=[], histMin=null, dealsLog=null, range=7, timer=null, cur='EUR', serverNow=null;
 const nf=(v,d=2)=>v==null||isNaN(v)?'—':Number(v).toLocaleString('pt-PT',{minimumFractionDigits:d,maximumFractionDigits:d});
@@ -265,10 +266,17 @@ function render(){
     const m=b&&h?(h.v<b.v?h:b):(b||h);
     return m?['Mínimo do capital',money(m.v),'em '+m.t]:['Mínimo do capital','—'];
   }
-  const k=[['Saldo',money(a.balance)],['Capital',money(a.equity)],['Lucro aberto',sign(a.profit)],['Margem usada',money(a.margin)],['Margem livre',money(a.free_margin)],['Nível de margem',a.margin>0?nf(a.margin_level,0)+'%':'sem posições'],['Queda desde o máximo',nf(a.dd)+'%'],['Máximo do capital',money(a.peak),a.peak_time?'em '+lt(a.peak_time):''],minCard(a),...evtCards(d.settings),['Risco aberto'+(r.max_open_risk_pct==null?'':' (máx. '+nf(r.max_open_risk_pct,1)+'%)'),r.open_risk_pct==null?'desconhecido':nf(r.open_risk_pct)+'%']];
+  const k=[['Saldo',money(a.balance)],['Capital',money(a.equity)],['Lucro aberto',sign(a.profit)],['Margem usada',money(a.margin)],['Margem livre',money(a.free_margin)],['Nível de margem',a.margin>0?nf(a.margin_level,0)+'%':'sem posições'],['Queda desde o máximo',nf(a.dd)+'%'],['Máximo do capital',money(a.peak),a.peak_time?'em '+lt(a.peak_time):''],minCard(a),...evtCards(d.settings),['Risco aberto'+(r.max_open_risk_pct==null?'':' (máx. '+nf(r.max_open_risk_pct,1)+'%)'),r.open_risk_pct==null?'desconhecido':nf(r.open_risk_pct)+'%'],...(r.yen_gap_loss!=null?[['Salto de '+nf(r.yen_gap||4,0)+' ienes no USDJPY',r.yen_gap_loss?'-'+money(Math.abs(r.yen_gap_loss))+' ('+nf(Math.abs(r.yen_gap_loss_pct||0),1)+'%)':'sem perda','com stops respeitados: '+(r.yen_gap_loss_stops?'-'+money(Math.abs(r.yen_gap_loss_stops))+' ('+nf(Math.abs(r.yen_gap_loss_stops_pct||0),1)+'%)':'0')]]:[])];
   $('kpis').innerHTML=k.map(x=>'<div class="card kpi"><b>'+esc(x[1])+'</b><span>'+esc(x[0])+'</span>'+(x[2]?'<small>'+esc(x[2])+'</small>':'')+'</div>').join('');
   const p=d.pnl||{},names=[['today','Hoje'],['week','Semana'],['month','Mês'],['year','Ano']];
   $('pnl').innerHTML=names.map(([key,lab])=>{const x=p[key]||{};return '<div class="card kpi"><b class="'+cls(x.net)+'">'+esc(sign(x.net))+'</b><span>'+esc(lab)+' · '+esc(x.trades||0)+' negócios'+(x.trades?', '+Math.round(100*(x.wins||0)/x.trades)+'% ganhos':'')+'</span></div>'}).join('');
+
+  const nm=m=>/^ouro dia$/i.test(m||'')?'Gold Intradiário':m;
+  const rtc=x=>x==null?'':x<1.5?'ok':x<2.5?'at':'mau';
+  (function(){const pm=d.pnl_modules||[],cs=(d.costs&&d.costs.modules)||[];const names=[];pm.concat(cs).forEach(x=>{if(names.indexOf(x.module)<0)names.push(x.module)});
+    $('modsWrap').hidden=!names.length;if(!names.length)return;
+    $('mods').innerHTML='<table class="mt"><thead><tr><th>Módulo</th><th>Mês</th><th>Ano</th><th>Custos '+esc((d.costs&&d.costs.days)||30)+' dias</th></tr></thead><tbody>'+names.map(n=>{const a=pm.find(x=>x.module===n)||{},c=cs.find(x=>x.module===n)||{};
+      return '<tr><td>'+esc(nm(n))+'</td><td><b class="'+cls(a.month_net)+'">'+esc(a.month_net==null?'—':sign(a.month_net))+'</b><small>'+esc((a.month_trades||0)+' neg.')+'</small></td><td><b class="'+cls(a.year_net)+'">'+esc(a.year_net==null?'—':sign(a.year_net))+'</b><small>'+esc((a.year_trades||0)+' neg.'+(a.year_trades?', '+Math.round(100*(a.year_wins||0)/a.year_trades)+'% ganhos':''))+'</small></td><td>'+(c.ratio==null?'<span class="rt">sem dados</span>':'<span class="rt '+rtc(c.ratio)+'">'+esc(nf(c.ratio,2))+'× teste</span>')+'<small>'+esc((c.orders||0)+' ordens · '+(c.total_eur==null?'—':money(c.total_eur)))+'</small></td></tr>'}).join('')+'</tbody></table><p class="note">Custos: spread e deslizamento reais comparados com os do backtest. Verde até 1,5×, amarelo até 2,5×, vermelho acima (o Gold Intradiário deixa de compensar perto de 3×).</p>'})();
 
   // Mercados
   const rule=(n,buy,v)=>{const e=/EMA(\d+)[^\/]*\/\s*EMA(\d+)/.exec(v)||[],m=/EMA(\d+)/.exec(v)||[],up=buy?'acima':'abaixo';
@@ -282,13 +290,13 @@ function render(){
   const st={posicao:'Em posição',pronto:'Quase a entrar',espera:'À espera',fechado:'Mercado fechado',erro:'Sem dados'};
   const modOf=x=>{if(x.module)return /^ouro dia$/i.test(x.module)?'Gold Intradiário':x.module;const c=String(x.comment||'');return /OuroDia/i.test(c)?'Gold Intradiário':/Londres/i.test(c)?'Londres':/VendaRapida/i.test(c)?'Venda rápida':/Sat UsaTec/i.test(c)?'Satélite UsaTec':/Sat GOLD/i.test(c)?'Satélite GOLD':/Nucleo/i.test(c)?'Núcleo':null};
   const modCards=()=>{const ss=d.settings||{},lg=d.legs||[],pos=d.positions||[];
-    const ms=[];if(ss.london!=null)ms.push({n:'Londres',sym:ss.lon_symbol||'USDJPY',on:!!ss.london,risk:ss.lon_risk,magic:ss.lon_magic});
-    if(ss.gold!=null)ms.push({n:'Gold Intradiário',sym:ss.gold_symbol||'GOLD',on:!!ss.gold,risk:ss.gold_risk,magic:ss.gold_magic});
+    const ms=[];if(ss.london!=null)ms.push({n:'Londres',sym:ss.lon_symbol||'USDJPY',on:!!ss.london,risk:ss.lon_risk,magic:ss.lon_magic,st:d.london_state,k:'Londres'});
+    if(ss.gold!=null)ms.push({n:'Gold Intradiário',sym:ss.gold_symbol||'GOLD',on:!!ss.gold,risk:ss.gold_risk,magic:ss.gold_magic,st:d.gold_state,k:'Ouro dia'});
     return ms.map(m=>{const ps=pos.filter(x=>modOf(x)===m.n),base=lg.find(l=>l.sym===m.sym)||{};
       const tot=ps.reduce((a,x)=>a+(x.profit||0)+(x.swap||0),0),side=ps.length?ps[0].side:null;
       const pill=!m.on?['fechado','Desligado']:ps.length?['posicao',side==='venda'?'Em venda':'Em compra']:['espera','À espera'];
-      const txt=!m.on?'Módulo desligado nas definições do bot.':ps.length?'Em posição: '+ps.map(x=>x.side+' '+nf(x.volume)+' lotes, entrada '+x.open+', stop '+(x.sl==null?'sem stop':x.sl)).join(' | ')+' · resultado '+sign(tot):'Sem posição aberta. O bot ainda não envia as condições de entrada deste módulo.';
-      return '<div class="card leg'+(ps.length?(tot<0?' res-perda':' res-ganho'):'')+'"><h3>'+esc(m.n)+' <span class="pill '+pill[0]+'">'+esc(pill[1])+'</span><span class="pill">'+esc(m.sym)+'</span></h3><p>'+esc(txt)+'</p><dl class="mg">'+[['Preço',base.bid==null?'—':base.bid],['Opera',m.on?'sim':'não'],['Risco',m.risk==null?'—':nf(m.risk,1)+'%','por entrada'],['Posições',String(ps.length)],['Magic',m.magic==null?'—':String(m.magic)]].map(x=>'<div><dt>'+esc(x[0])+'</dt><dd>'+esc(x[1])+(x[2]?'<small>'+esc(x[2])+'</small>':'')+'</dd></div>').join('')+'</dl></div>'}).join('')};
+      const txt=!m.on?'Módulo desligado nas definições do bot.':ps.length?'Em posição: '+ps.map(x=>x.side+' '+nf(x.volume)+' lotes, entrada '+x.open+', stop '+(x.sl==null?'sem stop':x.sl)).join(' | ')+' · resultado '+sign(tot):(m.st&&m.st.status?m.st.status:'Sem posição aberta. O bot ainda não envia as condições de entrada deste módulo.');const S=m.st||{},cc=((d.costs&&d.costs.modules)||[]).find(x=>x.module===m.k);
+      return '<div class="card leg'+(ps.length?(tot<0?' res-perda':' res-ganho'):'')+'"><h3>'+esc(m.n)+' <span class="pill '+pill[0]+'">'+esc(pill[1])+'</span><span class="pill">'+esc(m.sym)+'</span></h3><p>'+esc(txt)+'</p><dl class="mg">'+[['Preço',base.bid==null?'—':base.bid],...(m.st&&m.k==='Londres'?[['Caixa '+(S.box_hours||''),S.box_low!=null?S.box_low+' – '+S.box_high:'—',S.box_complete?(S.box_ok?'tamanho certo':'tamanho fora do limite'):'em formação'],['Compra acima de',S.entry==null?'—':S.entry,'até às '+S.entry_until+'h'],['Stop',S.stop==null?'—':S.stop],['Hoje',S.traded_today?'já negociou':'ainda não negociou']]:[]),...(m.st&&m.k==='Ouro dia'?[['Âncora '+S.anchor_hour+'h',S.anchor==null?'—':S.anchor],['Compra acima de',S.buy_level==null?'—':S.buy_level,'até às '+S.entry_until+'h'],['Vende abaixo de',S.sell_level==null?'—':S.sell_level],['Distância do stop',S.stop_dist==null?'—':nf(S.stop_dist,1)],['Entradas hoje',(S.buys_today||0)+' compra / '+(S.sells_today||0)+' venda']]:[]),['Risco',m.risk==null?'—':nf(m.risk,1)+'%','por entrada'],...(cc&&cc.ratio!=null?[['Custos 30 dias',nf(cc.ratio,2)+'× teste',money(cc.total_eur),'rc '+rtc(cc.ratio)]]:[]),...(m.st?[]:[['Opera',m.on?'sim':'não'],['Magic',m.magic==null?'—':String(m.magic)]])].map(x=>'<div'+(x[3]?' class="'+x[3]+'"':'')+'><dt>'+esc(x[0])+'</dt><dd>'+esc(x[1])+(x[2]?'<small>'+esc(x[2])+'</small>':'')+'</dd></div>').join('')+'</dl></div>'}).join('')};
   $('legs').innerHTML=(d.legs||[]).map(l=>{
     const spAlto=l.spread!=null&&l.spread_limit!=null&&+l.spread>+l.spread_limit;
     const fl=(a0,lab)=>{const arr=a0&&a0.length&&l.spread!=null&&l.spread_limit!=null?a0.concat([{n:'Spread',ok:!spAlto,v:nf(l.spread,1)+' '+(l.spread_unit||'')+' (máximo '+nf(l.spread_limit,1)+')'}]):a0;return arr&&arr.length?'<div class="cond"><p class="ch">Condições de '+lab+' · '+arr.filter(f=>f.ok).length+'/'+arr.length+' cumpridas</p><ul class="flt">'+arr.map(f=>'<li class="'+(f.ok?'ok':'no')+'"><i class="'+(f.ok?'ok':'no')+'">'+(f.ok?'&#10003;':'&#10007;')+'</i><span>'+esc(f.n)+'<small>'+esc(f.v)+(rule(f.n,lab==='compra',f.v)?' <em>'+esc(rule(f.n,lab==='compra',f.v))+'</em>':'')+'</small></span></li>').join('')+'</ul></div>':''};

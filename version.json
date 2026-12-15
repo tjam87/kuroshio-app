@@ -1,6 +1,6 @@
 {
-  "web": "1.3.16",
-  "web_notes": "Ouro dia passa a chamar-se Gold Intradiário.",
+  "web": "1.3.17",
+  "web_notes": "Bot v4.55: resultado e custos por módulo, estado de hoje do Londres e do Gold Intradiário, perda num salto de 4 ienes.",
   "apk": 1,
   "apk_name": "1.0",
   "apk_url": "https://tjam87.github.io/kuroshio-app/kuroshio.apk",
