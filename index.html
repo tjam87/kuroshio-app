@@ -61,7 +61,7 @@ table{border-collapse:collapse;width:100%;font-size:14px}
 th,td{text-align:right;padding:8px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
 th{color:var(--mut);font-weight:600;font-size:12px}th:first-child,td:first-child{text-align:left}
 .scroll{overflow-x:auto}
-.mg .rc.ok{border:1px solid var(--good)}.mg .rc.at{border:1px solid #e5b450}.mg .rc.mau{border:1px solid var(--bad)}.mt{width:100%;border-collapse:collapse;font-size:14px}.mt th{text-align:left;font-weight:500;color:var(--mut);font-size:12px;padding:4px 6px}.mt td{padding:7px 6px;border-top:1px solid var(--line);vertical-align:top}.mt small{display:block;color:var(--mut);font-size:11px}.rt{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid}.rt.ok{color:var(--good);border-color:var(--good)}.rt.at{color:#e5b450;border-color:#e5b450}.rt.mau{color:var(--bad);border-color:var(--bad)}
+.mg .rc.ok{border:1px solid var(--good)}.mg .rc.at{border:1px solid #e5b450}.mg .rc.mau{border:1px solid var(--bad)}.mt{width:100%;border-collapse:collapse;font-size:14px}.mt th{text-align:left;font-weight:500;color:var(--mut);font-size:12px;padding:4px 6px}.mt td{padding:7px 6px;border-top:1px solid var(--line);vertical-align:top}.mt th:not(:first-child),.mt td:not(:first-child){text-align:right}.mt th:first-child,.mt td:first-child{text-align:left}.mt small{display:block;color:var(--mut);font-size:11px}.rt{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid}.rt.ok{color:var(--good);border-color:var(--good)}.rt.at{color:#e5b450;border-color:#e5b450}.rt.mau{color:var(--bad);border-color:var(--bad)}
 #dica{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(440px,calc(100% - 24px));background:var(--card);border:1px solid var(--sky);border-radius:14px;padding:12px 14px;z-index:60;box-shadow:0 10px 30px rgba(0,0,0,.45)}#dica b{color:var(--sky)}#dica p{margin:4px 0 0;font-size:14px}.kpi,.mg>div,.flt li{cursor:help}
 .pnl{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
 .fig{position:relative;height:240px}.fig>svg{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%}
@@ -166,7 +166,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;font-size:1
 const $=id=>document.getElementById(id);
 const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k){try{return JSON.parse(localStorage.getItem('top1.'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('top1.'+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem('top1.'+k)}catch(e){}}};
-const APP_VERSION='1.3.19';
+const APP_VERSION='1.3.20';
 const APK=+((navigator.userAgent.match(/KuroshioAPK\/(\d+)/)||[])[1]||0);
 const CFG=window.KUROSHIO||{};let code=LS.get('code'), demo=false, isOwner=false, guiaHtml=null, last=null, hist=[], histMin=null, dealsLog=null, range=7, timer=null, cur='EUR', serverNow=null;
 const nf=(v,d=2)=>v==null||isNaN(v)?'—':Number(v).toLocaleString('pt-PT',{minimumFractionDigits:d,maximumFractionDigits:d});
