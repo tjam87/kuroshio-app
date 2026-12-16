@@ -166,9 +166,9 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;font-size:1
 const $=id=>document.getElementById(id);
 const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k){try{return JSON.parse(localStorage.getItem('top1.'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('top1.'+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem('top1.'+k)}catch(e){}}};
-const APP_VERSION='1.3.23';
+const APP_VERSION='1.3.24';
 const APK=+((navigator.userAgent.match(/KuroshioAPK\/(\d+)/)||[])[1]||0);
-const CFG=window.KUROSHIO||{};let code=LS.get('code'), demo=false, isOwner=false, guiaHtml=null, last=null, hist=[], histMin=null, dealsLog=null, range=7, timer=null, cur='EUR', serverNow=null;
+const CFG=window.KUROSHIO||{};let code=LS.get('code'), demo=false, isOwner=false, guiaHtml=null, last=null, hist=[], histMin=null, maxDD=null, dealsLog=null, range=7, timer=null, cur='EUR', serverNow=null;
 const nf=(v,d=2)=>v==null||isNaN(v)?'—':Number(v).toLocaleString('pt-PT',{minimumFractionDigits:d,maximumFractionDigits:d});
 const money=v=>v==null?'—':nf(v)+' '+cur;
 const sign=v=>v==null?'—':(v>0?'+':'')+nf(v)+' '+cur;
@@ -192,7 +192,7 @@ async function load(){
       const d=await dashboard(code);
       serverNow=d.now?new Date(d.now).getTime()-Date.now():null;
       last=d.updated_at?{updated_at:d.updated_at,data:d.data}:null;
-      isOwner=d.owner===true;guiaHtml=d.guide||null;hist=d.history||[];histMin=d.hist_min||null;dealsLog=d.deals_log&&d.deals_log.length?d.deals_log:null;
+      isOwner=d.owner===true;guiaHtml=d.guide||null;hist=d.history||[];histMin=d.hist_min||null;maxDD=d.max_dd||null;dealsLog=d.deals_log&&d.deals_log.length?d.deals_log:null;
     }
     render();
   }catch(e){
@@ -261,13 +261,17 @@ function render(){
     if(st.risk_mult!=null)o.push(['Travão de queda',st.risk_mult<1?'Risco reduzido':'Risco normal','multiplicador '+nf(st.risk_mult,2)]);
     if(st.evt!=null)o.push(['Proteção BoJ/Fed',!st.evt?'desligada':st.evt_active?'ATIVA agora':'à espera',st.evt&&st.evt_next?'próxima: '+st.evt_next+(st.evt_next_time?', '+lt(st.evt_next_time,'dmhm'):''):'']);
     return o}
+  function ddCard(a){let m=maxDD;
+    if(!m&&hist.length){let pk=0,b=null;hist.forEach(h=>{const e=+h.equity;if(!(e>0))return;if(e>pk)pk=e;const dd=100*(pk-e)/pk;if(!b||dd>b.pct)b={pct:dd,eur:pk-e,ts:h.ts}});m=b}
+    if(a&&a.dd!=null&&(!m||+a.dd>+m.pct))m={pct:+a.dd,eur:a.peak!=null&&a.equity!=null?a.peak-a.equity:0,ts:Date.now()};
+    return m?['Queda máxima registada',nf(+m.pct)+'%',(+m.eur>0?'-'+money(+m.eur)+' · ':'')+'em '+new Date(m.ts).toLocaleString('pt-PT',{day:'2-digit',month:'2-digit',year:'numeric'})]:['Queda máxima registada','—']}
   function minCard(a){
     const b=a.min!=null?{v:+a.min,t:lt(a.min_time),src:'bot'}:null;
     const h=histMin&&histMin.equity!=null?{v:+histMin.equity,t:new Date(histMin.ts).toLocaleString('pt-PT',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}).replace(',',''),src:'histórico da app (amostras)'}:null;
     const m=b&&h?(h.v<b.v?h:b):(b||h);
     return m?['Mínimo do capital',money(m.v),'em '+m.t]:['Mínimo do capital','—'];
   }
-  const k=[['Saldo',money(a.balance)],['Capital',money(a.equity)],['Lucro aberto',sign(a.profit)],['Margem usada',money(a.margin)],['Margem livre',money(a.free_margin)],['Nível de margem',a.margin>0?nf(a.margin_level,0)+'%':'sem posições'],['Queda desde o máximo',nf(a.dd)+'%'],['Máximo do capital',money(a.peak),a.peak_time?'em '+lt(a.peak_time):''],minCard(a),...evtCards(d.settings),['Risco aberto'+(r.max_open_risk_pct==null?'':' (máx. '+nf(r.max_open_risk_pct,1)+'%)'),r.open_risk_pct==null?'desconhecido':nf(r.open_risk_pct)+'%'],...(r.yen_gap_loss!=null?[['Salto de '+nf(r.yen_gap||4,0)+' ienes no USDJPY',r.yen_gap_loss?'-'+money(Math.abs(r.yen_gap_loss))+' ('+nf(Math.abs(r.yen_gap_loss_pct||0),1)+'%)':'sem perda','com stops respeitados: '+(r.yen_gap_loss_stops?'-'+money(Math.abs(r.yen_gap_loss_stops))+' ('+nf(Math.abs(r.yen_gap_loss_stops_pct||0),1)+'%)':'0')]]:[])];
+  const k=[['Saldo',money(a.balance)],['Capital',money(a.equity)],['Lucro aberto',sign(a.profit)],['Margem usada',money(a.margin)],['Margem livre',money(a.free_margin)],['Nível de margem',a.margin>0?nf(a.margin_level,0)+'%':'sem posições'],['Queda desde o máximo',nf(a.dd)+'%'],ddCard(a),['Máximo do capital',money(a.peak),a.peak_time?'em '+lt(a.peak_time):''],minCard(a),...evtCards(d.settings),['Risco aberto'+(r.max_open_risk_pct==null?'':' (máx. '+nf(r.max_open_risk_pct,1)+'%)'),r.open_risk_pct==null?'desconhecido':nf(r.open_risk_pct)+'%'],...(r.yen_gap_loss!=null?[['Salto de '+nf(r.yen_gap||4,0)+' ienes no USDJPY',r.yen_gap_loss?'-'+money(Math.abs(r.yen_gap_loss))+' ('+nf(Math.abs(r.yen_gap_loss_pct||0),1)+'%)':'sem perda','com stops respeitados: '+(r.yen_gap_loss_stops?'-'+money(Math.abs(r.yen_gap_loss_stops))+' ('+nf(Math.abs(r.yen_gap_loss_stops_pct||0),1)+'%)':'0')]]:[])];
   $('kpis').innerHTML=k.map(x=>'<div class="card kpi"><b>'+esc(x[1])+'</b><span>'+esc(x[0])+'</span>'+(x[2]?'<small>'+esc(x[2])+'</small>':'')+'</div>').join('');
   const p=d.pnl||{},names=[['today','Hoje'],['week','Semana'],['month','Mês'],['year','Ano']];
   $('pnl').innerHTML=names.map(([key,lab])=>{const x=p[key]||{};return '<div class="card kpi"><b class="'+cls(x.net)+'">'+esc(sign(x.net))+'</b><span>'+esc(lab)+' · '+esc(x.trades||0)+' negócios'+(x.trades?', '+Math.round(100*(x.wins||0)/x.trades)+'% ganhos':'')+'</span></div>'}).join('');
@@ -396,6 +400,7 @@ const H={
 'Nível de margem':'Capital a dividir pela margem usada. Abaixo de 100% a corretora pode começar a fechar posições.',
 'Queda desde o máximo':'Quanto o capital desceu desde o valor mais alto já atingido.',
 'Máximo do capital':'O valor mais alto que o capital já atingiu.',
+'Queda máxima registada':'A maior descida do capital desde um máximo anterior, em todo o histórico guardado da conta. É o mesmo que o DD máximo dos backtests.',
 'Mínimo do capital':'O valor mais baixo que o capital já atingiu.',
 'Travão de queda':'Quando a conta cai muito desde o máximo, o bot reduz o risco de cada entrada até recuperar.',
 'Proteção BoJ/Fed':'Perto das decisões dos bancos centrais do Japão e dos EUA, o bot aproxima o stop das posições no USDJPY para limitar sustos.',
